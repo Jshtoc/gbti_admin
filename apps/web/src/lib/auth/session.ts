@@ -2,7 +2,7 @@
 // 토큰 = "v1.<만료 epoch ms>.<HMAC-SHA256 서명>" — 서버에 세션 저장소 없이 서명으로 위변조를 막는다.
 
 export const SESSION_COOKIE = 'gbti_session';
-export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30일
+export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24; // 1일
 
 const encoder = new TextEncoder();
 

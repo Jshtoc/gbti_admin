@@ -36,7 +36,7 @@ export function OnlineOutsideVoiceList({ members, period, linked = true }: Onlin
       {members.map((m, index) => (
         <li key={m.userId}>
           <Reveal index={Math.min(index, 8)}>
-            <MemberLink href={periodHref(`/members/${m.userId}`, period)} linked={linked} className={styles.card}>
+            <MemberLink href={periodHref(`/members/${m.userId}`, period)} linked={linked} member={m} className={styles.card}>
               <Avatar name={m.displayName} src={m.avatarUrl} size="sm" />
               <span className={styles.body}>
                 <span className={styles.title}>{m.displayName}</span>

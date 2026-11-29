@@ -14,6 +14,7 @@ import {
 import { formatDateTime, formatLeftAgo } from '@/lib/format';
 import { searchMembers } from '@/lib/memberSearch';
 
+import { AccountEdit } from './AccountEdit';
 import { CopyButtons } from './CopyButtons';
 import styles from './DepartedList.module.css';
 
@@ -31,10 +32,12 @@ interface DepartedListProps {
   rows: DepartedRow[];
   /** 서버 렌더 시각 (hydration 시 "N일 전" 표기가 어긋나지 않게 고정) */
   nowMs: number;
+  /** 계정 정보 수정 버튼 표시 (DB 모드) */
+  editable?: boolean;
 }
 
 /** 서버를 나간 멤버 목록. 나간 시각과 계정 정보를 보여주고 복사 버튼을 둔다. 검색(이름·아이디·초성) 지원 */
-export function DepartedList({ rows, nowMs }: DepartedListProps) {
+export function DepartedList({ rows, nowMs, editable }: DepartedListProps) {
   const [text, setText] = useState('');
   const now = useMemo(() => new Date(nowMs), [nowMs]);
   const visible = useMemo(() => searchMembers(rows, text), [rows, text]);
@@ -155,13 +158,25 @@ export function DepartedList({ rows, nowMs }: DepartedListProps) {
                   <p className={styles.noInfo}>입력된 계정 정보 없음</p>
                 )}
 
-                <CopyButtons
-                  displayName={m.displayName}
-                  lolId={m.lolId}
-                  steamId={m.steamId}
-                  pubgId={m.pubgId}
-                  robloxId={m.robloxId}
-                />
+                <div className={styles.rowActions}>
+                  {editable && (
+                    <AccountEdit
+                      userId={m.userId}
+                      displayName={m.displayName}
+                      lolId={m.lolId}
+                      steamId={m.steamId}
+                      pubgId={m.pubgId}
+                      robloxId={m.robloxId}
+                    />
+                  )}
+                  <CopyButtons
+                    displayName={m.displayName}
+                    lolId={m.lolId}
+                    steamId={m.steamId}
+                    pubgId={m.pubgId}
+                    robloxId={m.robloxId}
+                  />
+                </div>
               </li>
             );
           })}

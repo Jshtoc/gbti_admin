@@ -172,6 +172,12 @@
   gap: 8px;
 }
 
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .card {
   display: flex;
   flex-direction: column;

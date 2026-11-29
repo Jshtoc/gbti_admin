@@ -53,7 +53,12 @@ export default async function MemberPage({ params, searchParams }: MemberPagePro
         aside={<PeriodControl period={period} basePath={`/members/${userId}`} />}
       />
 
-      <AccountCard displayName={member.displayName} {...account} />
+      <AccountCard
+        userId={userId}
+        displayName={member.displayName}
+        editable={process.env.DATA_SOURCE === 'db'}
+        {...account}
+      />
 
       <Suspense key={`${period.from}|${period.to}|${period.night ? 'n' : 'a'}`} fallback={<MemberSkeleton />}>
         <MemberContent userId={userId} period={period} />

@@ -67,7 +67,7 @@ export function MemberTable({ members, query, linked = true }: MemberTableProps)
               <tr key={m.userId} data-selected={m.userId === query.member || undefined}>
                 <td className={styles.rankCol}>{index + 1}</td>
                 <td>
-                  <MemberLink href={detailHref(m.userId)} linked={linked} className={styles.member}>
+                  <MemberLink href={detailHref(m.userId)} linked={linked} member={m} className={styles.member}>
                     <Avatar name={m.displayName} src={m.avatarUrl} size="sm" />
                     <span className={styles.names}>
                       <span className={styles.displayName}>{m.displayName}</span>
@@ -108,6 +108,7 @@ export function MemberTable({ members, query, linked = true }: MemberTableProps)
               <MemberLink
                 href={detailHref(m.userId)}
                 linked={linked}
+                member={m}
                 className={styles.card}
                 data-selected={m.userId === query.member || undefined}
               >

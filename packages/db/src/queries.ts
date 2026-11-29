@@ -719,6 +719,31 @@ export async function mergeMemberAccounts(
 }
 
 /**
+ * 한 멤버의 계정 정보를 직접 수정한다 (빈 값도 그대로 저장해 지울 수 있다 — mergeMemberAccounts와 다름).
+ * 서버에 기록된 멤버(현재·탈퇴 모두)만 가능하며, 없으면 false.
+ */
+export async function setMemberAccount(
+  guildId: string,
+  userId: string,
+  ids: { lolId: string; steamId: string; pubgId: string; robloxId: string },
+): Promise<boolean> {
+  const rows = await getDb().execute<{ user_id: string }>(sql`
+    insert into member_accounts (guild_id, user_id, lol_id, steam_id, pubg_id, roblox_id, updated_at)
+    select m.guild_id, m.user_id, ${ids.lolId}, ${ids.steamId}, ${ids.pubgId}, ${ids.robloxId}, now()
+    from members m
+    where m.guild_id = ${guildId} and m.user_id = ${userId} and not m.is_bot
+    on conflict (guild_id, user_id) do update
+      set lol_id = excluded.lol_id,
+          steam_id = excluded.steam_id,
+          pubg_id = excluded.pubg_id,
+          roblox_id = excluded.roblox_id,
+          updated_at = now()
+    returning user_id
+  `);
+  return rows.length > 0;
+}
+
+/**
  * 서버를 나간 사람 멤버(members.left_at 기록)와 계정 정보, 최근에 나간 순.
  * 다시 들어오면 봇이 left_at을 비우므로 목록에서 빠진다. 게스트·부계정도 나간 기록이라 포함한다.
  */

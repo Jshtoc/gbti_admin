@@ -41,7 +41,7 @@ export default async function DepartedPage() {
             <MemberInfoUpdate label="멤버 정보 업데이트" />
           </div>
         )}
-        <DepartedList rows={rows} nowMs={Date.now()} />
+        <DepartedList rows={rows} nowMs={Date.now()} editable={process.env.DATA_SOURCE === 'db'} />
       </section>
     </div>
   );

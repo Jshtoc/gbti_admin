@@ -52,7 +52,7 @@ export function LeastActiveList({ members, period, pageSize, linked = true }: Le
         {visible.map((m, index) => (
           <li key={m.userId}>
             <Reveal index={index}>
-              <MemberLink href={periodHref(`/members/${m.userId}`, period)} linked={linked} className={styles.card}>
+              <MemberLink href={periodHref(`/members/${m.userId}`, period)} linked={linked} member={m} className={styles.card}>
                 <span className={styles.rank}>{start + index + 1}</span>
                 <Avatar name={m.displayName} src={m.avatarUrl} />
                 <span className={styles.body}>

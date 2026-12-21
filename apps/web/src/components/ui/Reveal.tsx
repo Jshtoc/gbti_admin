@@ -25,7 +25,9 @@ export function Reveal({ children, index = 0, className }: RevealProps) {
           observer.disconnect();
         }
       },
-      { threshold: 0.15 },
+      // 비율 threshold(예: 0.15)는 멤버 표처럼 화면보다 긴 요소에서 한참 스크롤해야 충족되어
+      // 그동안 빈 칸으로 보인다. 조금이라도 화면에 들어오면 바로 표시한다.
+      { threshold: 0 },
     );
     observer.observe(el);
     return () => observer.disconnect();

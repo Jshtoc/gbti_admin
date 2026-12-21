@@ -1,9 +1,9 @@
 import { PageHero } from '@/components/ui/PageHero';
 import { requireSession } from '@/lib/auth/server';
 
-import styles from './policy.module.css';
+import { MeetingMinutes, type Meeting, type MinutesSection } from './MeetingMinutes';
 
-const SECTIONS: { title: string; items: string[] }[] = [
+const SECTIONS: MinutesSection[] = [
   {
     title: '서버룰',
     items: [
@@ -67,27 +67,16 @@ const SECTIONS: { title: string; items: string[] }[] = [
   },
 ];
 
+// 회차 목록 (최신 회차를 맨 위에). 새 회의록은 여기에 추가한다
+const MEETINGS: Meeting[] = [{ id: '1', label: '1회차 회의록', date: '2026. 11. 24', sections: SECTIONS }];
+
 export default async function PolicyPage() {
   await requireSession('/policy');
 
   return (
     <div className="container">
-      <PageHero eyebrow="Policy" title="운영방침" description="서버 운영 방침 · 서버룰, 정기게임, 채팅" />
-      <div className={styles.grid}>
-        {SECTIONS.map((s) => (
-          <section key={s.title} className={styles.card}>
-            <h2 className={styles.title}>{s.title}</h2>
-            <ol className={styles.list}>
-              {s.items.map((text, i) => (
-                <li key={i} className={styles.item}>
-                  <span className={styles.no}>{i + 1}.</span>
-                  <span>{text}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
-      </div>
+      <PageHero eyebrow="Minutes" title="회의록" description="서버 운영 회의록 · 회차 제목을 눌러 펼쳐 보세요" />
+      <MeetingMinutes meetings={MEETINGS} />
     </div>
   );
 }

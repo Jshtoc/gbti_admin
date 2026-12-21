@@ -1,6 +1,63 @@
+.accordion {
+  display: grid;
+  gap: 12px;
+}
+
+.meeting {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  transition: border-color 0.2s;
+}
+
+.meeting[data-open] {
+  border-color: var(--border-hover);
+}
+
+.meetingHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 20px 24px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.meetingTitle {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.meetingDate {
+  margin-left: auto;
+  color: var(--faint);
+  font-family: var(--font-num);
+  font-size: 0.85rem;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 0.25s;
+}
+
+.meeting[data-open] .chevron {
+  transform: rotate(180deg);
+}
+
 .grid {
   display: grid;
   gap: 20px;
+}
+
+.meeting .grid {
+  padding: 0 16px 16px;
 }
 
 .card {
@@ -42,6 +99,10 @@
 }
 
 @media (max-width: 640px) {
+  .meetingHead {
+    padding: 16px;
+  }
+
   .card {
     padding: 18px 16px;
   }

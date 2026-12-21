@@ -13,7 +13,7 @@ const TABS = [
   { href: '/pair', label: '끼리끼리 검색기' },
   // 임시 비활성화: { href: '/off-control', label: '온 오프 컨트롤 유저' },
   { href: '/departed', label: '탈퇴 유저' },
-  { href: '/policy', label: '운영방침' },
+  { href: '/policy', label: '회의록' },
 ];
 /** 개요 전용 계정에 보이는 탭 */
 const GUEST_TABS = ['/', '/departed', '/policy'];

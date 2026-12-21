@@ -1,5 +1,4 @@
 import { BarList } from '@/components/dashboard/BarList';
-import { VoiceSessionList } from '@/components/dashboard/VoiceSessionList';
 import { Avatar } from '@/components/ui/Avatar';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -23,10 +22,9 @@ export async function MemberContent({ userId, period }: MemberContentProps) {
   const range = toDateRange(period);
   const repo = await getRepository();
 
-  const [members, partners, recent, lastExits, avgJoins] = await Promise.all([
+  const [members, partners, lastExits, avgJoins] = await Promise.all([
     repo.getMemberActivity(range),
     repo.getPartners(userId, range, 10),
-    repo.getVoiceSessionGroups(userId, range, 8),
     repo.getLastVoiceExits(),
     repo.getAverageFirstJoins(),
   ]);
@@ -120,18 +118,6 @@ export async function MemberContent({ userId, period }: MemberContentProps) {
               }))}
             />
           </div>
-        </Reveal>
-      </section>
-
-      <section className={styles.section} aria-labelledby="recent">
-        <SectionHeader
-          eyebrow="Voice sessions"
-          title="방제목별 음성 세션"
-          id="recent"
-          aside="같은 방제목은 하나로 · 최근 순"
-        />
-        <Reveal>
-          <VoiceSessionList groups={recent} />
         </Reveal>
       </section>
     </>

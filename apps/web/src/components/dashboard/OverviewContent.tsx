@@ -5,7 +5,6 @@ import { LeastActiveList } from '@/components/dashboard/LeastActiveList';
 import { MemberInfoUpdate } from '@/components/dashboard/MemberInfoUpdate';
 import { MemberTable } from '@/components/dashboard/MemberTable';
 import { OnlineOutsideVoiceList } from '@/components/dashboard/OnlineOutsideVoiceList';
-import { VoiceSessionList } from '@/components/dashboard/VoiceSessionList';
 import { Avatar } from '@/components/ui/Avatar';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -45,11 +44,10 @@ export async function OverviewContent({ period, sort, memberId }: OverviewConten
   const selected = linked ? members.find((m) => m.userId === memberId) : undefined;
   const query: OverviewQuery = { period, sort, member: selected?.userId };
 
-  // 전체 보기: 서버 듀오 순위 / 멤버 선택: 그 멤버의 상대 순위 + 방제목별 음성 세션
-  const [pairs, partners, recent, onlineOutside] = await Promise.all([
+  // 전체 보기: 서버 듀오 순위 / 멤버 선택: 그 멤버의 상대 순위
+  const [pairs, partners, onlineOutside] = await Promise.all([
     selected || !linked ? [] : repo.getCoPlayPairs(range, 8),
-    selected ? repo.getPartners(selected.userId, range, 8) : [],
-    selected ? repo.getVoiceSessionGroups(selected.userId, range, 8) : [],
+    selected ? repo.getPartners(selected.userId, range, 16) : [],
     repo.getOnlineOutsideVoice(),
   ]);
 
@@ -58,6 +56,20 @@ export async function OverviewContent({ period, sort, memberId }: OverviewConten
   const topPair = pairs[0];
   const topPartner = partners[0];
   const span = periodSpanLabel(period);
+
+  // 선택한 멤버의 같이 플레이 순위 (1~3위는 "끼리끼리 위험" 뱃지)
+  const partnerItems = partners.map((p, i) => ({
+    key: p.partner.userId,
+    value: p.seconds,
+    href: overviewHref({ ...query, member: p.partner.userId }),
+    label: (
+      <>
+        <Avatar name={p.partner.displayName} src={p.partner.avatarUrl} size="sm" />
+        <span className={styles.pairNames}>{p.partner.displayName}</span>
+        {i < 3 && <span className={styles.dangerBadge}>끼리끼리 위험</span>}
+      </>
+    ),
+  }));
 
   // 멤버 선택 여부에 따라 배치가 달라지는 섹션
   const leastActiveSection = (count: number) => (
@@ -114,12 +126,12 @@ export async function OverviewContent({ period, sort, memberId }: OverviewConten
 
       {selected ? (
         <>
-          <div className={styles.split}>
-            <section className={styles.section} aria-labelledby="recent">
+          <>
+            <section className={styles.section} aria-labelledby="best-duo">
               <SectionHeader
-                eyebrow="Voice sessions · Member"
-                title={`${selected.displayName}의 방제목별 음성 세션`}
-                id="recent"
+                eyebrow="Best duo · Member"
+                title={`${selected.displayName}와(과) 가장 오래 같이 플레이한 멤버`}
+                id="best-duo"
                 aside={
                   <span className={styles.asideLinks}>
                     <Link href={periodHref(`/members/${selected.userId}`, period)}>멤버 상세 →</Link>
@@ -130,38 +142,25 @@ export async function OverviewContent({ period, sort, memberId }: OverviewConten
                 }
               />
               <Reveal>
-                <VoiceSessionList groups={recent} />
-              </Reveal>
-            </section>
-
-            <section className={styles.section} aria-labelledby="best-duo">
-              <SectionHeader
-                eyebrow="Best duo · Member"
-                title={`${selected.displayName}와(과) 가장 오래 같이 플레이한 멤버`}
-                id="best-duo"
-                aside="이름을 누르면 그 멤버 기준으로 전환"
-              />
-              <Reveal>
-                <div className={styles.panel}>
-                  <BarList
-                    ranked
-                    emptyText="이 기간에 함께 음성 채널에 있던 멤버가 없습니다."
-                    items={partners.map((p) => ({
-                      key: p.partner.userId,
-                      value: p.seconds,
-                      href: overviewHref({ ...query, member: p.partner.userId }),
-                      label: (
-                        <>
-                          <Avatar name={p.partner.displayName} src={p.partner.avatarUrl} size="sm" />
-                          <span className={styles.pairNames}>{p.partner.displayName}</span>
-                        </>
-                      ),
-                    }))}
-                  />
+                {/* 1~8위 왼쪽, 9~16위 오른쪽. 막대 길이는 1위 기준으로 같게 맞춘다 */}
+                <div className={styles.split}>
+                  {[partnerItems.slice(0, 8), partnerItems.slice(8, 16)].map((chunk, col) =>
+                    col === 0 || chunk.length > 0 ? (
+                      <div key={col} className={styles.panel}>
+                        <BarList
+                          ranked
+                          rankStart={col * 8 + 1}
+                          maxValue={partners[0]?.seconds}
+                          emptyText="이 기간에 함께 음성 채널에 있던 멤버가 없습니다."
+                          items={chunk}
+                        />
+                      </div>
+                    ) : null,
+                  )}
                 </div>
               </Reveal>
             </section>
-          </div>
+          </>
 
           {leastActiveSection(6)}
         </>

@@ -22,20 +22,24 @@ interface BarListProps {
   emptyText: string;
   /** 1위부터 순번 표시 */
   ranked?: boolean;
+  /** 순번 시작값 (나눠서 보여줄 때 9위부터 등). 기본 1 */
+  rankStart?: number;
+  /** 막대 길이 기준 최댓값. 없으면 이 목록의 최댓값 (여러 목록을 같은 기준으로 맞출 때 사용) */
+  maxValue?: number;
 }
 
 /** 순위형 가로 막대 목록 (듀오 랭킹, 방 종류, 함께한 멤버, 게임별 시간) */
-export function BarList({ items, emptyText, ranked = false }: BarListProps) {
+export function BarList({ items, emptyText, ranked = false, rankStart = 1, maxValue }: BarListProps) {
   if (items.length === 0) return <p className={styles.empty}>{emptyText}</p>;
 
-  const max = Math.max(...items.map((i) => i.value));
+  const max = maxValue ?? Math.max(...items.map((i) => i.value));
 
   return (
     <ol className={styles.list}>
       {items.map((item, index) => {
         const body = (
           <>
-            {ranked && <span className={styles.rank}>{String(index + 1).padStart(2, '0')}</span>}
+            {ranked && <span className={styles.rank}>{String(rankStart + index).padStart(2, '0')}</span>}
             <span className={styles.main}>
               <span className={styles.row}>
                 <span className={styles.label}>{item.label}</span>
@@ -49,7 +53,8 @@ export function BarList({ items, emptyText, ranked = false }: BarListProps) {
         );
 
         return (
-          <li key={item.key}>
+          // 전체 1위만 강조 (나눠 보여줄 때 다른 칸의 첫 줄은 제외)
+          <li key={item.key} data-top={rankStart + index === 1 || undefined}>
             {item.href ? (
               <Link href={item.href} className={`${styles.item} ${styles.link}`}>
                 {body}

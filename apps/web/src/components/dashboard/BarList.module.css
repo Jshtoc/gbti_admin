@@ -33,7 +33,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-li:first-child .rank {
+li[data-top] .rank {
   color: var(--accent);
 }
 
@@ -89,7 +89,7 @@ li:first-child .rank {
   opacity: 0.55;
 }
 
-li:first-child .fill {
+li[data-top] .fill {
   background: var(--accent);
   opacity: 1;
 }

@@ -199,6 +199,9 @@ export function createBot(tracker: Tracker) {
         await tracker.heartbeat(at);
         await tracker.touchLastSeen(active, at);
       });
+      void enqueue('pair-timer-violations', async () => {
+        await tracker.syncPairTimerViolations();
+      });
       if (at.getTime() - lastPurgeAt >= PURGE_INTERVAL_MS) {
         lastPurgeAt = at.getTime();
         void enqueue('purge', async () => {

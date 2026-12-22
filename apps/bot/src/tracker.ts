@@ -1,6 +1,6 @@
 import { and, eq, getTableName, inArray, isNull, lt, sql, type SQL } from 'drizzle-orm';
 
-import type { Database } from '@gbti/db';
+import { syncPairTimerViolations, type Database } from '@gbti/db';
 import { classifyRoom } from '@gbti/db/roomCategory';
 import {
   activitySessions,
@@ -300,6 +300,11 @@ export class Tracker {
       .insert(botStatus)
       .values({ guildId: this.guildId, startedAt: at, lastHeartbeatAt: at })
       .onConflictDoUpdate({ target: botStatus.guildId, set: { lastHeartbeatAt: at } });
+  }
+
+  /** 끼리끼리 타이머로 격리 중인 두 멤버가 같은 음성 채널에 있던 구간을 위반 기록으로 맞춘다 */
+  async syncPairTimerViolations(): Promise<number> {
+    return syncPairTimerViolations(this.guildId);
   }
 
   private async closeAllOpen(at: Date) {

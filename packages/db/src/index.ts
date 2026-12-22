@@ -4,4 +4,5 @@ export * from './roomCategory';
 export * from './memberFilter';
 export * from './retention';
 export * from './firstJoin';
+export * from './pairTimer';
 export type * from './types';

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   bigserial,
   boolean,
   date,
@@ -236,4 +237,48 @@ export const memberAccounts = pgTable(
     updatedAt: tstz('updated_at').notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.guildId, t.userId] })],
+);
+
+/**
+ * 끼리끼리 타이머. 멤버 두 명을 등록하면 등록 시각 + PAIR_TIMER_DAYS(2주) 뒤에 "격리 해제"된다.
+ * 활동 기록이 아니라 보관 기간(10일) 정리 대상이 아니다. user_a/user_b 순서는 의미 없음.
+ */
+export const pairTimers = pgTable(
+  'pair_timers',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    guildId: text('guild_id').notNull(),
+    userA: text('user_a').notNull(),
+    userB: text('user_b').notNull(),
+    registeredAt: tstz('registered_at').notNull().defaultNow(),
+    releaseAt: tstz('release_at').notNull(),
+  },
+  (t) => [index('pair_timers_guild_release_idx').on(t.guildId, t.releaseAt)],
+);
+
+/**
+ * 끼리끼리 타이머 위반: 격리 중(등록 ~ 해제)인 두 멤버가 같은 음성 채널에 함께 있던 구간.
+ * voice_sessions 두 개(a = user_a, b = user_b)의 교집합을 타이머 기간으로 자른 것이며,
+ * 봇(1분마다)과 웹(화면 열 때)이 syncPairTimerViolations로 맞춘다. voice_sessions가 보관 기간으로 지워져도 남는다.
+ * 음성방생성 같은 대기 채널은 잠깐 스쳐 지나가는 곳이라 위반으로 보지 않는다.
+ */
+export const pairTimerViolations = pgTable(
+  'pair_timer_violations',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    guildId: text('guild_id').notNull(),
+    timerId: bigint('timer_id', { mode: 'number' })
+      .notNull()
+      .references(() => pairTimers.id, { onDelete: 'cascade' }),
+    aSessionId: bigint('a_session_id', { mode: 'number' }).notNull(),
+    bSessionId: bigint('b_session_id', { mode: 'number' }).notNull(),
+    channelName: text('channel_name').notNull(),
+    startedAt: tstz('started_at').notNull(),
+    /** null = 지금도 함께 있음 */
+    endedAt: tstz('ended_at'),
+  },
+  (t) => [
+    uniqueIndex('pair_timer_violations_sessions_uq').on(t.timerId, t.aSessionId, t.bSessionId),
+    index('pair_timer_violations_timer_idx').on(t.timerId, t.startedAt),
+  ],
 );

@@ -78,6 +78,20 @@
       "when": 1793715092908,
       "tag": "0010_member_accounts_extra_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797955487873,
+      "tag": "0011_pair_timers",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797957431424,
+      "tag": "0012_pair_timer_violations",
+      "breakpoints": true
     }
   ]
 }

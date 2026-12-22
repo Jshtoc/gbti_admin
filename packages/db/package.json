@@ -9,7 +9,8 @@
     "./roomCategory": "./src/roomCategory.ts",
     "./memberFilter": "./src/memberFilter.ts",
     "./retention": "./src/retention.ts",
-    "./firstJoin": "./src/firstJoin.ts"
+    "./firstJoin": "./src/firstJoin.ts",
+    "./pairTimer": "./src/pairTimer.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

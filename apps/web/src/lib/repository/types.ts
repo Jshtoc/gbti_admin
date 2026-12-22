@@ -1,4 +1,5 @@
 import type {
+  AddPairTimerResult,
   CoPlayPair,
   DailyVoice,
   DateRange,
@@ -13,6 +14,7 @@ import type {
   OffControlEntry,
   OnlineOutsideVoice,
   PairTime,
+  PairTimer,
   PartnerTime,
   VoiceSessionGroup,
 } from '@gbti/db';
@@ -44,4 +46,10 @@ export interface DashboardRepository {
   getDepartedMembers(): Promise<DepartedMember[]>;
   /** 멤버의 게임 계정 정보 (롤·스팀·배그·로블록스 ID) */
   getMemberAccount(userId: string): Promise<MemberAccount>;
+  /** 끼리끼리 타이머 전체 (격리 중 → 해제 임박 순, 해제됨 → 최근 해제 순) */
+  getPairTimers(): Promise<PairTimer[]>;
+  /** 끼리끼리 타이머 등록 (지금부터 PAIR_TIMER_DAYS일) */
+  addPairTimer(aId: string, bId: string): Promise<AddPairTimerResult>;
+  /** 끼리끼리 타이머 삭제. 없으면 false */
+  deletePairTimer(id: number): Promise<boolean>;
 }

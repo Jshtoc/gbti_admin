@@ -12,11 +12,13 @@ import type {
   OffControlEntry,
   OnlineOutsideVoice,
   MemberRef,
+  PairTimer,
   PartnerTime,
   VoiceSessionGroup,
 } from '@gbti/db';
 import { FIRST_JOIN_DAY_START_HOUR, FIRST_JOIN_DAYS } from '@gbti/db/firstJoin';
 import { isExcludedFromStats } from '@gbti/db/memberFilter';
+import { PAIR_TIMER_DAYS } from '@gbti/db/pairTimer';
 import { RETENTION_DAYS } from '@gbti/db/retention';
 import { classifyRoom, isExcludedVoiceChannel, type RoomCategoryKind } from '@gbti/db/roomCategory';
 
@@ -306,6 +308,12 @@ const toRef = (m: MockMember): MemberRef => ({
   avatarUrl: null,
 });
 
+// 페이지와 API 라우트는 번들이 달라 모듈 변수를 같이 못 쓰므로 globalThis에 둔다 (서버 재시작하면 사라짐)
+const mockPairTimers = ((globalThis as { __gbtiMockPairTimers?: { list: PairTimer[]; seq: number } }).__gbtiMockPairTimers ??= {
+  list: [],
+  seq: 0,
+});
+
 export function createMockRepository(): DashboardRepository {
   const data = generate(new Date());
   const memberById = new Map(MEMBERS.map((m) => [m.userId, m]));
@@ -326,6 +334,62 @@ export function createMockRepository(): DashboardRepository {
 
     async getMemberAccount() {
       return { lolId: '', steamId: '', pubgId: '', robloxId: '' };
+    },
+
+    // 끼리끼리 타이머: 목데이터는 서버 메모리에만 둔다 (재시작하면 사라짐). 정렬은 SQL과 같다
+    async getPairTimers() {
+      const now = Date.now();
+      const active = mockPairTimers.list.filter((t) => t.releaseAt.getTime() > now);
+      const released = mockPairTimers.list.filter((t) => t.releaseAt.getTime() <= now);
+      active.sort((x, y) => x.releaseAt.getTime() - y.releaseAt.getTime() || y.id - x.id);
+      released.sort((x, y) => y.releaseAt.getTime() - x.releaseAt.getTime() || y.id - x.id);
+      // SQL과 같은 규칙: 격리 기간 안에 같은 채널(음성방생성 제외)에 함께 있던 세션 교집합
+      const withViolations = (t: PairTimer): PairTimer => {
+        const aVoice = countedVoice.filter((v) => v.userId === t.a.userId);
+        const bVoice = countedVoice.filter((v) => v.userId === t.b.userId);
+        const violations = aVoice.flatMap((a) =>
+          bVoice
+            .filter((b) => b.channelId === a.channelId)
+            .map((b) => {
+              const start = Math.max(a.startedAt.getTime(), b.startedAt.getTime(), t.registeredAt.getTime());
+              const end = Math.min(endOf(a, new Date(now)).getTime(), endOf(b, new Date(now)).getTime(), t.releaseAt.getTime());
+              const open = a.endedAt === null && b.endedAt === null && t.releaseAt.getTime() > now;
+              return { channelName: a.channelName, startedAt: new Date(start), endedAt: open ? null : new Date(end), ok: start < end };
+            })
+            .filter((v) => v.ok)
+            .map(({ ok: _ok, ...v }) => v),
+        );
+        violations.sort((x, y) => y.startedAt.getTime() - x.startedAt.getTime());
+        return { ...t, violations };
+      };
+      return [...active, ...released].map(withViolations);
+    },
+
+    async addPairTimer(aId, bId) {
+      const a = memberById.get(aId);
+      const b = memberById.get(bId);
+      if (!a || !b || aId === bId) return { status: 'unknown_member' };
+      const now = new Date();
+      const samePair = (t: PairTimer) =>
+        (t.a.userId === aId && t.b.userId === bId) || (t.a.userId === bId && t.b.userId === aId);
+      if (mockPairTimers.list.some((t) => samePair(t) && t.releaseAt > now)) return { status: 'duplicate' };
+      const id = ++mockPairTimers.seq;
+      mockPairTimers.list.push({
+        id,
+        a: toRef(a),
+        b: toRef(b),
+        registeredAt: now,
+        releaseAt: new Date(now.getTime() + PAIR_TIMER_DAYS * DAY_MS),
+        violations: [],
+      });
+      return { status: 'ok', id };
+    },
+
+    async deletePairTimer(id) {
+      const i = mockPairTimers.list.findIndex((t) => t.id === id);
+      if (i < 0) return false;
+      mockPairTimers.list.splice(i, 1);
+      return true;
     },
 
     async getMembers() {

@@ -145,3 +145,25 @@ export interface DepartedMember extends MemberAccount {
   /** 서버를 나간 시각 (봇이 기록한 members.left_at) */
   leftAt: Date;
 }
+
+/** 격리 중인 두 멤버가 같은 음성 채널에 함께 있던 구간 */
+export interface PairTimerViolation {
+  channelName: string;
+  startedAt: Date;
+  /** null = 지금도 함께 있음 */
+  endedAt: Date | null;
+}
+
+/** 끼리끼리 타이머 한 건. releaseAt = registeredAt + PAIR_TIMER_DAYS */
+export interface PairTimer {
+  id: number;
+  a: MemberRef;
+  b: MemberRef;
+  registeredAt: Date;
+  releaseAt: Date;
+  /** 위반 기록 (최근 순) */
+  violations: PairTimerViolation[];
+}
+
+/** 타이머 등록 결과: ok / 같은 두 멤버가 이미 격리 중 / 멤버를 찾을 수 없음 */
+export type AddPairTimerResult = { status: 'ok'; id: number } | { status: 'duplicate' } | { status: 'unknown_member' };

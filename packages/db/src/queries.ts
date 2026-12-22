@@ -3,8 +3,11 @@ import { sql, type SQL } from 'drizzle-orm';
 import { getDb } from './client';
 import { FIRST_JOIN_DAY_START_HOUR, FIRST_JOIN_DAYS } from './firstJoin';
 import { EXCLUDED_NAME_TAGS } from './memberFilter';
+import { PAIR_TIMER_DAYS } from './pairTimer';
+import { RETENTION_DAYS } from './retention';
 import { EXCLUDED_VOICE_CHANNEL_KEYWORDS } from './roomCategory';
 import type {
+  AddPairTimerResult,
   CoPlayPair,
   DailyVoice,
   DateRange,
@@ -20,6 +23,8 @@ import type {
   OffControlEntry,
   OnlineOutsideVoice,
   PairTime,
+  PairTimer,
+  PairTimerViolation,
   PartnerTime,
   VoiceSessionGroup,
 } from './types';
@@ -777,4 +782,128 @@ export async function getDepartedMembers(guildId: string): Promise<DepartedMembe
     pubgId: r.pubg_id ?? '',
     robloxId: r.roblox_id ?? '',
   }));
+}
+
+/** 끼리끼리 타이머 전체: 격리 중(해제 임박 순) → 해제됨(최근 해제 순). 멤버 기록이 없는 건은 뺀다 */
+export async function getPairTimers(guildId: string): Promise<PairTimer[]> {
+  const rows = await getDb().execute<{
+    id: number | string;
+    registered_at: Date | string;
+    release_at: Date | string;
+    a_id: string;
+    a_name: string;
+    a_avatar: string | null;
+    b_id: string;
+    b_name: string;
+    b_avatar: string | null;
+  }>(sql`
+    select t.id, t.registered_at, t.release_at,
+      a.user_id as a_id, a.display_name as a_name, a.avatar_url as a_avatar,
+      b.user_id as b_id, b.display_name as b_name, b.avatar_url as b_avatar
+    from pair_timers t
+    join members a on a.guild_id = t.guild_id and a.user_id = t.user_a
+    join members b on b.guild_id = t.guild_id and b.user_id = t.user_b
+    where t.guild_id = ${guildId}
+    order by t.release_at <= now(),
+      case when t.release_at > now() then extract(epoch from t.release_at) else -extract(epoch from t.release_at) end,
+      t.id desc
+  `);
+  if (rows.length === 0) return [];
+
+  const ids = rows.map((r) => Number(r.id));
+  const vrows = await getDb().execute<{
+    timer_id: number | string;
+    channel_name: string;
+    started_at: Date | string;
+    ended_at: Date | string | null;
+  }>(sql`
+    select v.timer_id, v.channel_name, v.started_at, v.ended_at
+    from pair_timer_violations v
+    where v.guild_id = ${guildId} and v.timer_id in (${sql.join(ids.map((id) => sql`${id}`), sql`, `)})
+    order by v.started_at desc
+  `);
+  const byTimer = new Map<number, PairTimerViolation[]>();
+  for (const v of vrows) {
+    const list = byTimer.get(Number(v.timer_id)) ?? [];
+    list.push({
+      channelName: v.channel_name,
+      startedAt: new Date(v.started_at),
+      endedAt: v.ended_at === null ? null : new Date(v.ended_at),
+    });
+    byTimer.set(Number(v.timer_id), list);
+  }
+
+  return rows.map((r) => ({
+    id: Number(r.id),
+    a: { userId: r.a_id, displayName: r.a_name, avatarUrl: r.a_avatar },
+    b: { userId: r.b_id, displayName: r.b_name, avatarUrl: r.b_avatar },
+    registeredAt: new Date(r.registered_at),
+    releaseAt: new Date(r.release_at),
+    violations: byTimer.get(Number(r.id)) ?? [],
+  }));
+}
+
+/**
+ * 끼리끼리 타이머 위반 기록을 음성 기록에 맞춘다: 격리 기간 [registered_at, release_at) 안에
+ * 두 멤버가 같은 음성 채널에 있던 구간(세션 교집합)을 pair_timer_violations에 넣고, 진행 중이던 구간은 끝 시각을 갱신한다.
+ * 봇이 1분마다, 웹이 화면을 열 때 부른다. voice_sessions가 남아 있는 기간(보관 기간) 안의 타이머만 본다.
+ * 음성방생성 같은 대기 채널은 위반으로 보지 않는다.
+ * @returns 새로 생기거나 바뀐 행 수
+ */
+export async function syncPairTimerViolations(guildId: string): Promise<number> {
+  const rows = await getDb().execute<{ id: number | string }>(sql`
+    insert into pair_timer_violations (guild_id, timer_id, a_session_id, b_session_id, channel_name, started_at, ended_at)
+    select t.guild_id, t.id, a.id, b.id, a.channel_name,
+      greatest(a.started_at, b.started_at, t.registered_at),
+      case
+        when a.ended_at is null and b.ended_at is null and t.release_at > now() then null
+        else least(coalesce(a.ended_at, 'infinity'), coalesce(b.ended_at, 'infinity'), t.release_at)
+      end
+    from pair_timers t
+    join voice_sessions a on a.guild_id = t.guild_id and a.user_id = t.user_a
+    join voice_sessions b on b.guild_id = t.guild_id and b.user_id = t.user_b and b.channel_id = a.channel_id
+    where t.guild_id = ${guildId}
+      and t.release_at > now() - make_interval(days => ${RETENTION_DAYS})
+      and greatest(a.started_at, b.started_at, t.registered_at)
+        < least(coalesce(a.ended_at, now()), coalesce(b.ended_at, now()), t.release_at)
+      and ${notExcludedChannel('a')}
+    on conflict (timer_id, a_session_id, b_session_id) do update
+      set ended_at = excluded.ended_at, channel_name = excluded.channel_name
+      where pair_timer_violations.ended_at is distinct from excluded.ended_at
+    returning id
+  `);
+  return rows.length;
+}
+
+/**
+ * 끼리끼리 타이머 등록: 지금부터 PAIR_TIMER_DAYS일 뒤 해제. 두 멤버 모두 서버에 있는 사람 멤버여야 하고,
+ * 같은 두 멤버(순서 무관)가 이미 격리 중이면 등록하지 않는다.
+ */
+export async function addPairTimer(guildId: string, aId: string, bId: string): Promise<AddPairTimerResult> {
+  if (aId === bId) return { status: 'unknown_member' };
+  const known = await getDb().execute<{ n: number }>(sql`
+    select count(*)::int as n from members m
+    where m.guild_id = ${guildId} and m.user_id in (${aId}, ${bId}) and m.left_at is null and not m.is_bot
+  `);
+  if ((known[0]?.n ?? 0) < 2) return { status: 'unknown_member' };
+
+  const rows = await getDb().execute<{ id: number | string }>(sql`
+    insert into pair_timers (guild_id, user_a, user_b, registered_at, release_at)
+    select ${guildId}, ${aId}, ${bId}, now(), now() + make_interval(days => ${PAIR_TIMER_DAYS})
+    where not exists (
+      select 1 from pair_timers t
+      where t.guild_id = ${guildId} and t.release_at > now()
+        and ((t.user_a = ${aId} and t.user_b = ${bId}) or (t.user_a = ${bId} and t.user_b = ${aId}))
+    )
+    returning id
+  `);
+  return rows[0] ? { status: 'ok', id: Number(rows[0].id) } : { status: 'duplicate' };
+}
+
+/** 끼리끼리 타이머 삭제 (격리 중이면 취소, 해제됐으면 기록 정리). 없으면 false */
+export async function deletePairTimer(guildId: string, id: number): Promise<boolean> {
+  const rows = await getDb().execute<{ id: number | string }>(sql`
+    delete from pair_timers where guild_id = ${guildId} and id = ${id} returning id
+  `);
+  return rows.length > 0;
 }

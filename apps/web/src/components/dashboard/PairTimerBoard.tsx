@@ -30,7 +30,7 @@ interface PairTimerBoardProps {
   /** 서버 렌더 시각 (hydration 때 남은 시간 표기가 어긋나지 않게 처음엔 이 값으로 그린다) */
   nowMs: number;
   days: number;
-  /** 등록 취소·기록 삭제 버튼 (관리자만) */
+  /** 등록 취소·기록 삭제 버튼 (관리자·제한 계정만) */
   canDelete: boolean;
 }
 

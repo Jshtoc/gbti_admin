@@ -6,11 +6,11 @@ export const dynamic = 'force-dynamic';
 
 const isUserId = (v: unknown): v is string => typeof v === 'string' && /^[\w-]{1,32}$/.test(v);
 
-/** 등록은 로그인한 모든 계정, 삭제는 관리자만 */
+/** 등록은 로그인한 모든 계정, 삭제는 관리자·제한 계정만 (개요 전용 계정 403) */
 async function guard(adminOnly = false): Promise<Response | null> {
   const role = await getRole();
   if (!role) return json({ error: '로그인이 필요합니다.' }, 401);
-  if (adminOnly && role !== 'admin') return json({ error: '삭제는 관리자만 할 수 있습니다.' }, 403);
+  if (adminOnly && role === 'guest') return json({ error: '삭제는 관리자만 할 수 있습니다.' }, 403);
   return null;
 }
 

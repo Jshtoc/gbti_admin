@@ -12,8 +12,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function PairTimerPage() {
   await requireSession('/pair-timer'); // 개요 전용 계정(guest)도 보고 등록할 수 있다
-  // 삭제(등록 취소·기록 삭제)는 관리자만 — API도 같은 규칙
-  const canDelete = (await getRole()) === 'admin';
+  // 삭제(등록 취소·기록 삭제)는 관리자·제한 계정만, 개요 전용 계정은 못 한다 — API도 같은 규칙
+  const canDelete = (await getRole()) !== 'guest';
   const repo = await getRepository();
   const [members, timers] = await Promise.all([repo.getMembers(), repo.getPairTimers()]);
 

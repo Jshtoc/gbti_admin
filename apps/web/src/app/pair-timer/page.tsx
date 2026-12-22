@@ -2,7 +2,7 @@ import { PAIR_TIMER_DAYS } from '@gbti/db/pairTimer';
 
 import { PairTimerBoard, type PairTimerRow } from '@/components/dashboard/PairTimerBoard';
 import { PageHero } from '@/components/ui/PageHero';
-import { requireFullAccess } from '@/lib/auth/server';
+import { getRole, requireSession } from '@/lib/auth/server';
 import { getRepository } from '@/lib/repository';
 
 import styles from '../dashboard.module.css';
@@ -11,7 +11,9 @@ import styles from '../dashboard.module.css';
 export const dynamic = 'force-dynamic';
 
 export default async function PairTimerPage() {
-  await requireFullAccess('/pair-timer');
+  await requireSession('/pair-timer'); // 개요 전용 계정(guest)도 보고 등록할 수 있다
+  // 삭제(등록 취소·기록 삭제)는 관리자만 — API도 같은 규칙
+  const canDelete = (await getRole()) === 'admin';
   const repo = await getRepository();
   const [members, timers] = await Promise.all([repo.getMembers(), repo.getPairTimers()]);
 
@@ -36,7 +38,7 @@ export default async function PairTimerPage() {
         description={`멤버 두 명을 등록하면 등록 시각부터 ${PAIR_TIMER_DAYS}일 뒤 끼리끼리 격리 해제 · 격리 중 같은 음성 채널에 함께 있으면 위반 기록`}
       />
       <section className={styles.section}>
-        <PairTimerBoard members={members} timers={rows} nowMs={Date.now()} days={PAIR_TIMER_DAYS} />
+        <PairTimerBoard members={members} timers={rows} nowMs={Date.now()} days={PAIR_TIMER_DAYS} canDelete={canDelete} />
       </section>
     </div>
   );

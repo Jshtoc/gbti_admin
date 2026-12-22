@@ -30,6 +30,8 @@ interface PairTimerBoardProps {
   /** 서버 렌더 시각 (hydration 때 남은 시간 표기가 어긋나지 않게 처음엔 이 값으로 그린다) */
   nowMs: number;
   days: number;
+  /** 등록 취소·기록 삭제 버튼 (관리자만) */
+  canDelete: boolean;
 }
 
 const MIN = 60_000;
@@ -63,7 +65,7 @@ async function request(method: 'POST' | 'DELETE', body: unknown): Promise<string
 }
 
 /** 끼리끼리 타이머: 두 멤버를 등록하고, 격리 중(남은 시간)·격리 해제 목록을 보여준다 */
-export function PairTimerBoard({ members, timers, nowMs, days }: PairTimerBoardProps) {
+export function PairTimerBoard({ members, timers, nowMs, days, canDelete }: PairTimerBoardProps) {
   const router = useRouter();
   const [isRefreshing, startTransition] = useTransition();
   const [first, setFirst] = useState<string>();
@@ -136,7 +138,7 @@ export function PairTimerBoard({ members, timers, nowMs, days }: PairTimerBoardP
         ) : (
           <ul className={styles.list}>
             {active.map((t) => (
-              <TimerCard key={t.id} timer={t} now={now} onDeleted={onDeleted} />
+              <TimerCard key={t.id} timer={t} now={now} canDelete={canDelete} onDeleted={onDeleted} />
             ))}
           </ul>
         )}
@@ -151,7 +153,7 @@ export function PairTimerBoard({ members, timers, nowMs, days }: PairTimerBoardP
         ) : (
           <ul className={styles.list}>
             {released.map((t) => (
-              <TimerCard key={t.id} timer={t} now={now} onDeleted={onDeleted} />
+              <TimerCard key={t.id} timer={t} now={now} canDelete={canDelete} onDeleted={onDeleted} />
             ))}
           </ul>
         )}
@@ -160,7 +162,17 @@ export function PairTimerBoard({ members, timers, nowMs, days }: PairTimerBoardP
   );
 }
 
-function TimerCard({ timer, now, onDeleted }: { timer: PairTimerRow; now: number; onDeleted: () => void }) {
+function TimerCard({
+  timer,
+  now,
+  canDelete,
+  onDeleted,
+}: {
+  timer: PairTimerRow;
+  now: number;
+  canDelete: boolean;
+  onDeleted: () => void;
+}) {
   const [confirming, setConfirming] = useState(false);
   const [showViolations, setShowViolations] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -296,16 +308,18 @@ function TimerCard({ timer, now, onDeleted }: { timer: PairTimerRow; now: number
             <dd>{formatDateTime(new Date(timer.releaseAtMs))}</dd>
           </div>
         </dl>
-        <button
-          type="button"
-          className={styles.delete}
-          data-confirm={confirming || undefined}
-          onClick={onDelete}
-          disabled={deleting}
-          aria-busy={deleting}
-        >
-          {deleting ? <Spinner size={12} label="삭제 중" /> : confirming ? '정말 삭제?' : isReleased ? '기록 삭제' : '등록 취소'}
-        </button>
+        {canDelete && (
+          <button
+            type="button"
+            className={styles.delete}
+            data-confirm={confirming || undefined}
+            onClick={onDelete}
+            disabled={deleting}
+            aria-busy={deleting}
+          >
+            {deleting ? <Spinner size={12} label="삭제 중" /> : confirming ? '정말 삭제?' : isReleased ? '기록 삭제' : '등록 취소'}
+          </button>
+        )}
       </div>
       {error && (
         <p className={styles.error} role="alert">

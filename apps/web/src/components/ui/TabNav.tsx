@@ -17,7 +17,7 @@ const TABS = [
   { href: '/policy', label: '회의록' },
 ];
 /** 개요 전용 계정에 보이는 탭 */
-const GUEST_TABS = ['/', '/departed', '/policy'];
+const GUEST_TABS = ['/', '/pair-timer', '/departed', '/policy'];
 const OTHER_PAGES = ['/last-seen', '/avg-join', '/idle', '/pair', '/pair-timer', '/off-control', '/departed', '/policy'];
 
 /** 상단 탭 메뉴. 멤버 상세는 개요에 속하는 화면으로 본다 */

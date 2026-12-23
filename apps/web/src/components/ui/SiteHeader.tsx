@@ -8,7 +8,7 @@ import { TabNav } from './TabNav';
 interface SiteHeaderProps {
   dataSource: 'db' | 'mock';
   loggedIn: boolean;
-  /** 개요 전용 계정은 개요·탈퇴 유저 탭만 보인다 */
+  /** 개요 전용 계정은 허용된 탭만 보이고, PC에서는 이 헤더 대신 GuestSidebar를 쓴다 */
   guest?: boolean;
 }
 

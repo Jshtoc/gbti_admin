@@ -58,3 +58,24 @@
     width: 100%;
   }
 }
+
+/* 개요 전용 계정 PC: 제목을 줄여 데이터가 첫 화면에 들어오게 한다 */
+@media (min-width: 1024px) {
+  :global([data-shell='guest']) .hero {
+    align-items: center;
+    padding: 28px 0 24px;
+  }
+
+  :global([data-shell='guest']) .eyebrow {
+    margin-bottom: 8px;
+  }
+
+  :global([data-shell='guest']) .title {
+    font-size: 38px;
+    line-height: 1.05;
+  }
+
+  :global([data-shell='guest']) .desc {
+    margin-top: 8px;
+  }
+}

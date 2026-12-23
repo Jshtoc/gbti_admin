@@ -73,9 +73,48 @@ export async function OverviewContent({ period, sort, memberId }: OverviewConten
 
   // 멤버 선택 여부에 따라 배치가 달라지는 섹션
   const leastActiveSection = (count: number) => (
-    <section className={styles.section} aria-labelledby="least-active">
+    <section className={`${styles.section} ${styles.areaLeast}`} aria-labelledby="least-active">
       <SectionHeader eyebrow="Least active" title="접속이 가장 적은 멤버" id="least-active" aside={`${period.night ? `${NIGHT_LABEL} ` : ''}음성 시간 적은 순 · 전체 ${members.length}명`} />
-      <LeastActiveList members={leastActive(members, members.length)} period={period} pageSize={count} linked={linked} />
+      <div className={styles.scroll}>
+        <LeastActiveList members={leastActive(members, members.length)} period={period} pageSize={count} linked={linked} />
+      </div>
+    </section>
+  );
+
+  const onlineSection = (
+    <section className={`${styles.section} ${styles.areaOnline}`} aria-labelledby="online-outside">
+      <SectionHeader
+        eyebrow="Online · Not in voice"
+        title="온라인인데 음성방에 없는 멤버"
+        id="online-outside"
+        aside={
+          <>
+            지금 기준 {onlineOutside.length}명<span className={styles.refreshNote}> · 새로고침하면 갱신</span>
+          </>
+        }
+      />
+      <div className={styles.scroll}>
+        <OnlineOutsideVoiceList members={onlineOutside} period={period} linked={linked} />
+      </div>
+    </section>
+  );
+
+  const membersSection = (
+    <section className={`${styles.section} ${styles.areaMembers}`} aria-labelledby="members">
+      <SectionHeader
+        eyebrow="Members"
+        title="멤버별 활동"
+        id="members"
+        aside={
+          <>
+            {canEditInfo && <MemberInfoUpdate />}
+            {`${members.length}명 · 총 ${formatDuration(totalVoice)}`}
+          </>
+        }
+      />
+      <Reveal className={styles.fill}>
+        <MemberTable members={sortMembers(members, sort)} query={query} linked={linked} />
+      </Reveal>
     </section>
   );
 
@@ -122,9 +161,21 @@ export async function OverviewContent({ period, sort, memberId }: OverviewConten
           )}
           </Reveal>
         )}
+        {!linked && (
+          <Reveal index={2} className={styles.pcOnly}>
+            <StatTile label="지금 온라인 · 음성방 밖" value={String(onlineOutside.length)} unit="명" caption="조회 시점 기준 · 새로고침하면 갱신" />
+          </Reveal>
+        )}
       </section>
 
-      {selected ? (
+      {!linked ? (
+        // 개요 전용 계정: PC에서는 세 섹션을 한 화면에 나란히, 좁은 화면에서는 위에서 아래로
+        <div className={styles.board}>
+          {leastActiveSection(9)}
+          {onlineSection}
+          {membersSection}
+        </div>
+      ) : selected ? (
         <>
           <>
             <section className={styles.section} aria-labelledby="best-duo">
@@ -166,8 +217,7 @@ export async function OverviewContent({ period, sort, memberId }: OverviewConten
         </>
       ) : (
         <>
-          <div className={linked ? styles.split : undefined}>
-            {linked && (
+          <div className={styles.split}>
             <section className={styles.section} aria-labelledby="best-duo">
               <SectionHeader
                 eyebrow="Best duo"
@@ -199,39 +249,15 @@ export async function OverviewContent({ period, sort, memberId }: OverviewConten
                 </div>
               </Reveal>
             </section>
-            )}
 
-            {leastActiveSection(linked ? 5 : 9)}
+            {leastActiveSection(5)}
           </div>
         </>
       )}
 
-      <section className={styles.section} aria-labelledby="online-outside">
-        <SectionHeader
-          eyebrow="Online · Not in voice"
-          title="온라인인데 음성방에 없는 멤버"
-          id="online-outside"
-          aside={`지금 기준 ${onlineOutside.length}명 · 새로고침하면 갱신`}
-        />
-        <OnlineOutsideVoiceList members={onlineOutside} period={period} linked={linked} />
-      </section>
+      {linked && onlineSection}
 
-      <section className={styles.section} aria-labelledby="members">
-        <SectionHeader
-          eyebrow="Members"
-          title="멤버별 활동"
-          id="members"
-          aside={
-            <>
-              {canEditInfo && <MemberInfoUpdate />}
-              {`${members.length}명 · 총 ${formatDuration(totalVoice)}`}
-            </>
-          }
-        />
-        <Reveal>
-          <MemberTable members={sortMembers(members, sort)} query={query} linked={linked} />
-        </Reveal>
-      </section>
+      {linked && membersSection}
     </>
   );
 }

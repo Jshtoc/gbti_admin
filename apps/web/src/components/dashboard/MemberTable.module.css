@@ -240,3 +240,26 @@ td.num {
   margin-left: auto;
   display: flex;
 }
+
+/* 개요 전용 계정 PC: 표 안에서 스크롤하고 머리글은 고정 */
+@media (min-width: 1400px) {
+  :global([data-shell='guest']) .wrap {
+    height: 100%;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-hover) transparent;
+  }
+
+  :global([data-shell='guest']) .table {
+    min-width: 0;
+  }
+
+  :global([data-shell='guest']) .table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bg2);
+    border-bottom: 0;
+    box-shadow: inset 0 -1px 0 var(--border);
+  }
+}

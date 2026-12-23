@@ -107,3 +107,11 @@
     padding: 18px 16px;
   }
 }
+
+/* 개요 전용 계정 PC: 넓은 화면에서 항목 카드를 두 줄로 */
+@media (min-width: 1280px) {
+  :global([data-shell='guest']) .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

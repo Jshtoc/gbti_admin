@@ -130,3 +130,105 @@
     width: 100%;
   }
 }
+
+/* ─── 개요 전용 계정 PC (왼쪽 메뉴 + 넓은 본문) ─── */
+.pcOnly {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  :global([data-shell='guest']) .section {
+    margin-top: 28px;
+  }
+
+  :global([data-shell='guest']) .section:last-child {
+    margin-bottom: 40px;
+  }
+
+  .statsTwo {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pcOnly {
+    display: block;
+  }
+}
+
+/* 한 화면 보드: 왼쪽 멤버 표, 오른쪽에 두 목록. 각 칸 안에서 스크롤한다 */
+@media (min-width: 1400px) {
+  .guestPage {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 960px;
+  }
+
+  .board {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'members online'
+      'members least';
+    gap: 24px;
+    padding: 28px 0 32px;
+  }
+
+  :global([data-shell='guest']) .board > .section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0;
+  }
+
+  /* .board 안에서만: 다른 계정의 .split 배치에 영향을 주지 않게 */
+  .board > .areaMembers {
+    grid-area: members;
+  }
+
+  .board > .areaOnline {
+    grid-area: online;
+  }
+
+  .board > .areaLeast {
+    grid-area: least;
+  }
+
+  .board .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-hover) transparent;
+  }
+
+  /* 칸 머리글을 한 줄로 맞춰 세 칸의 시작 높이를 같게 */
+  .board h2 {
+    white-space: nowrap;
+  }
+
+  .board .refreshNote {
+    display: none;
+  }
+
+  .board .fill {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+/* FHD 이상: 세 칸을 나란히 */
+@media (min-width: 1720px) {
+  .guestPage {
+    min-height: 760px;
+  }
+
+  .board {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 0.4fr) minmax(380px, 0.45fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'members online least';
+  }
+}

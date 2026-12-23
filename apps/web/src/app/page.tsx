@@ -35,7 +35,7 @@ export default async function OverviewPage({ searchParams }: OverviewPageProps) 
   const query: OverviewQuery = { period, sort, member: memberId };
 
   return (
-    <div className="container">
+    <div className={canPickMember ? 'container' : `container ${styles.guestPage}`}>
       <PageHero
         eyebrow="Server activity"
         title="Overview"

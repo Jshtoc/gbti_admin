@@ -124,3 +124,10 @@
     font-size: 10px;
   }
 }
+
+/* 개요 전용 계정은 PC에서 왼쪽 메뉴(GuestSidebar)를 쓴다 */
+@media (min-width: 1024px) {
+  :global([data-shell='guest']) .header {
+    display: none;
+  }
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter, Jua, Noto_Sans_KR, Syne } from 'next/font/google';
 
+import { GuestSidebar } from '@/components/ui/GuestSidebar';
 import { SiteHeader } from '@/components/ui/SiteHeader';
 import { getRole } from '@/lib/auth/server';
 
@@ -51,10 +52,14 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const role = await getRole();
   const loggedIn = role !== null;
+  const guest = role === 'guest';
+  const dataSource = process.env.DATA_SOURCE === 'db' ? 'db' : 'mock';
   return (
     <html lang="ko" className={`${syne.variable} ${inter.variable} ${jua.variable} ${notoKr.variable}`}>
-      <body>
-        <SiteHeader dataSource={process.env.DATA_SOURCE === 'db' ? 'db' : 'mock'} loggedIn={loggedIn} guest={role === 'guest'} />
+      {/* 개요 전용 계정은 PC에서 왼쪽 메뉴 + 넓은 본문 (globals.css의 data-shell) */}
+      <body data-shell={guest ? 'guest' : undefined}>
+        {guest && <GuestSidebar dataSource={dataSource} />}
+        <SiteHeader dataSource={dataSource} loggedIn={loggedIn} guest={guest} />
         <main>{children}</main>
       </body>
     </html>

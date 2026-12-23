@@ -90,3 +90,23 @@
     padding: 36px 0 24px;
   }
 }
+
+@media (min-width: 1024px) {
+  :global([data-shell='guest']) .section {
+    margin-top: 28px;
+  }
+
+  :global([data-shell='guest']) .hero {
+    padding: 28px 0 24px;
+  }
+}
+
+/* 개요 전용 계정 PC: 본문이 한 화면 높이라 자리 표시도 넘치지 않게 자른다 */
+@media (min-width: 1400px) {
+  :global([data-shell='guest']) .wrap {
+    flex: 1;
+    min-height: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+}

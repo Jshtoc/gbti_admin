@@ -100,3 +100,16 @@ a {
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* 개요 전용 계정 PC: 왼쪽 고정 메뉴 + 모니터 폭을 쓰는 본문. 좁은 화면은 기존 상단 헤더 그대로 */
+@media (min-width: 1024px) {
+  body[data-shell='guest'] {
+    --container: 2240px;
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  body[data-shell='guest'] .container {
+    padding: 0 32px;
+  }
+}

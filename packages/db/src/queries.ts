@@ -520,11 +520,12 @@ export async function getOnlineOutsideVoice(guildId: string, show?: string): Pro
     display_name: string;
     avatar_url: string | null;
     status: 'online' | 'idle' | 'dnd';
-    since_ms: number;
+    left_ms: number | null;
     game: string | null;
   }>(sql`
     select m.user_id, m.username, m.display_name, m.avatar_url, p.status,
-      (extract(epoch from p.started_at) * 1000)::float8 as since_ms,
+      (select (extract(epoch from max(lv.ended_at)) * 1000)::float8 from voice_sessions lv
+        where lv.guild_id = m.guild_id and lv.user_id = m.user_id and ${notExcludedChannel('lv')}) as left_ms,
       (select string_agg(distinct a.activity_name, ', ') from activity_sessions a
         where a.guild_id = m.guild_id and a.user_id = m.user_id and a.ended_at is null) as game
     from presence_sessions p
@@ -544,7 +545,7 @@ export async function getOnlineOutsideVoice(guildId: string, show?: string): Pro
     displayName: r.display_name,
     avatarUrl: r.avatar_url,
     status: r.status,
-    since: new Date(r.since_ms),
+    lastVoiceLeftAt: r.left_ms === null ? null : new Date(r.left_ms),
     game: r.game,
   }));
 }

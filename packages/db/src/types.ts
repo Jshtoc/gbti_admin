@@ -53,8 +53,8 @@ export interface MemberLastVoice extends MemberRef {
 export interface OnlineOutsideVoice extends MemberRef {
   username: string;
   status: 'online' | 'idle' | 'dnd';
-  /** 이 온라인 상태가 시작된 시각 */
-  since: Date;
+  /** 마지막으로 음성방에서 나간 시각 (음성방생성 채널 제외, 보관 기간 안에 없으면 null) */
+  lastVoiceLeftAt: Date | null;
   /** 지금 하는 게임 (여러 개면 쉼표로 이은 문자열). 없으면 null */
   game: string | null;
 }

@@ -454,7 +454,9 @@ export function createMockRepository(): DashboardRepository {
         if (p.endedAt !== null || inVoice.has(p.userId) || !isCounted(p.userId)) continue;
         const m = memberById.get(p.userId)!;
         const games = [...new Set(data.activity.filter((a) => a.userId === p.userId && a.endedAt === null).map((a) => a.activityName))];
-        found.push({ ...toRef(m), username: m.username, status: 'online', since: p.startedAt, game: games.join(', ') || null });
+        const exits = countedVoice.flatMap((v) => (v.userId === p.userId && v.endedAt ? [v.endedAt.getTime()] : []));
+        const lastVoiceLeftAt = exits.length > 0 ? new Date(Math.max(...exits)) : null;
+        found.push({ ...toRef(m), username: m.username, status: 'online', lastVoiceLeftAt, game: games.join(', ') || null });
       }
       return found.sort((a, b) => a.displayName.localeCompare(b.displayName, 'ko'));
     },

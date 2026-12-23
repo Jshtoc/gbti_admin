@@ -41,8 +41,8 @@ export function OnlineOutsideVoiceList({ members, period, linked = true }: Onlin
               <span className={styles.body}>
                 <span className={styles.title}>{m.displayName}</span>
                 <span className={styles.meta}>
-                  {m.game ? `${m.game} · ` : ''}
-                  {formatLastSeen(m.since, now)} 접속
+                  {m.lastVoiceLeftAt ? `음성방 ${formatLastSeen(m.lastVoiceLeftAt, now)} 퇴장` : '음성방 기록 없음'}
+                  {m.game ? ` · ${m.game}` : ''}
                 </span>
               </span>
               <span className={styles.status} data-status={m.status}>

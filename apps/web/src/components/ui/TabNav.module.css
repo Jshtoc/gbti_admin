@@ -9,6 +9,8 @@
   position: relative;
   display: flex;
   align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 0 14px;
   font-size: 13px;
   font-weight: 700;
@@ -32,6 +34,24 @@
   bottom: -1px;
   height: 2px;
   background: var(--accent);
+}
+
+/* 메뉴가 한 줄에 다 안 들어가는 폭: 옆으로 밀어서 본다 */
+@media (max-width: 900px) {
+  .nav {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab[aria-current='page']::after {
+    bottom: 0;
+  }
 }
 
 @media (max-width: 640px) {

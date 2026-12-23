@@ -110,3 +110,8 @@
     overflow: hidden;
   }
 }
+
+/* 개요 전용 계정 개요에는 요약 지표가 없다 */
+:global([data-shell='guest']) .stats {
+  display: none;
+}

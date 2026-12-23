@@ -64,11 +64,6 @@
   white-space: nowrap;
 }
 
-/* 개요 전용 계정: 최장 듀오 칸이 없어 두 칸 */
-.statsTwo {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 @media (max-width: 960px) {
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -132,10 +127,6 @@
 }
 
 /* ─── 개요 전용 계정 PC (왼쪽 메뉴 + 넓은 본문) ─── */
-.pcOnly {
-  display: none;
-}
-
 @media (min-width: 1024px) {
   :global([data-shell='guest']) .section {
     margin-top: 28px;
@@ -143,14 +134,6 @@
 
   :global([data-shell='guest']) .section:last-child {
     margin-bottom: 40px;
-  }
-
-  .statsTwo {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .pcOnly {
-    display: block;
   }
 }
 
@@ -161,11 +144,11 @@
     flex-direction: column;
     height: 100vh;
     height: 100dvh;
-    min-height: 960px;
+    min-height: 800px;
   }
 
   .board {
-    flex: 1;
+    flex: 0 1 750px; /* 멤버 표 10줄이 딱 들어가는 높이. 화면이 낮으면 줄어든다 */
     min-height: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 360px;
@@ -174,7 +157,7 @@
       'members online'
       'members least';
     gap: 24px;
-    padding: 28px 0 32px;
+    padding: 8px 0 32px;
   }
 
   :global([data-shell='guest']) .board > .section {
@@ -201,6 +184,7 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: var(--border-hover) transparent;
   }
@@ -217,13 +201,15 @@
   .board .fill {
     flex: 1;
     min-height: 0;
+    display: flex;
+    flex-direction: column;
   }
 }
 
 /* FHD 이상: 세 칸을 나란히 */
 @media (min-width: 1720px) {
   .guestPage {
-    min-height: 760px;
+    min-height: 640px;
   }
 
   .board {

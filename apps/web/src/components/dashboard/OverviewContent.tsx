@@ -113,67 +113,63 @@ export async function OverviewContent({ period, sort, memberId }: OverviewConten
         }
       />
       <Reveal className={styles.fill}>
-        <MemberTable members={sortMembers(members, sort)} query={query} linked={linked} />
+        <MemberTable members={sortMembers(members, sort)} query={query} linked={linked} searchable={!linked} nowMs={Date.now()} />
       </Reveal>
     </section>
   );
 
   return (
     <>
-      <section className={`${styles.stats} ${linked ? '' : styles.statsTwo}`} aria-label="요약 지표">
-        <Reveal index={0}>
-          {selected ? (
+      {/* 요약 지표는 개요 전용 계정에는 보이지 않는다 */}
+      {linked && (
+        <section className={styles.stats} aria-label="요약 지표">
+          <Reveal index={0}>
+            {selected ? (
+              <StatTile
+                label="음성 시간"
+                value={toHours(selected.voiceSeconds)}
+                unit="시간"
+                caption={`${selected.displayName} · 서버 전체의 ${totalVoice > 0 ? Math.round((selected.voiceSeconds / totalVoice) * 100) : 0}%`}
+                highlight
+              />
+            ) : (
+              <StatTile label="총 음성 시간" value={toHours(totalVoice)} unit="시간" caption={`멤버 전체 합산 · ${span}`} highlight />
+            )}
+          </Reveal>
+          <Reveal index={1}>
             <StatTile
-              label="음성 시간"
-              value={toHours(selected.voiceSeconds)}
-              unit="시간"
-              caption={`${selected.displayName} · 서버 전체의 ${totalVoice > 0 ? Math.round((selected.voiceSeconds / totalVoice) * 100) : 0}%`}
-              highlight
+              label="활동 멤버"
+              value={String(activeCount)}
+              unit={`/ ${members.length}명`}
+              caption={`${members.length - activeCount}명은 ${span} 접속 없음`}
             />
-          ) : (
-            <StatTile label="총 음성 시간" value={toHours(totalVoice)} unit="시간" caption={`멤버 전체 합산 · ${span}`} highlight />
-          )}
-        </Reveal>
-        <Reveal index={1}>
-          <StatTile
-            label="활동 멤버"
-            value={String(activeCount)}
-            unit={`/ ${members.length}명`}
-            caption={`${members.length - activeCount}명은 ${span} 접속 없음`}
-          />
-        </Reveal>
-        {linked && (
+          </Reveal>
           <Reveal index={2}>
-          {selected ? (
-            <StatTile
-              label="최다 듀오"
-              value={topPartner ? toHours(topPartner.seconds) : '0'}
-              unit="시간"
-              caption={topPartner ? `${selected.displayName} & ${topPartner.partner.displayName}` : '함께한 기록 없음'}
-            />
-          ) : (
-            <StatTile
-              label="최장 듀오"
-              value={topPair ? toHours(topPair.seconds) : '0'}
-              unit="시간"
-              caption={topPair ? `${topPair.a.displayName} & ${topPair.b.displayName}` : '함께한 기록 없음'}
-            />
-          )}
+            {selected ? (
+              <StatTile
+                label="최다 듀오"
+                value={topPartner ? toHours(topPartner.seconds) : '0'}
+                unit="시간"
+                caption={topPartner ? `${selected.displayName} & ${topPartner.partner.displayName}` : '함께한 기록 없음'}
+              />
+            ) : (
+              <StatTile
+                label="최장 듀오"
+                value={topPair ? toHours(topPair.seconds) : '0'}
+                unit="시간"
+                caption={topPair ? `${topPair.a.displayName} & ${topPair.b.displayName}` : '함께한 기록 없음'}
+              />
+            )}
           </Reveal>
-        )}
-        {!linked && (
-          <Reveal index={2} className={styles.pcOnly}>
-            <StatTile label="지금 온라인 · 음성방 밖" value={String(onlineOutside.length)} unit="명" caption="조회 시점 기준 · 새로고침하면 갱신" />
-          </Reveal>
-        )}
-      </section>
+        </section>
+      )}
 
       {!linked ? (
         // 개요 전용 계정: PC에서는 세 섹션을 한 화면에 나란히, 좁은 화면에서는 위에서 아래로
         <div className={styles.board}>
-          {leastActiveSection(9)}
-          {onlineSection}
           {membersSection}
+          {onlineSection}
+          {leastActiveSection(9)}
         </div>
       ) : selected ? (
         <>

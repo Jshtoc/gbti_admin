@@ -3,7 +3,7 @@ import { requireSession } from '@/lib/auth/server';
 
 import { MeetingMinutes, type Meeting, type MinutesSection } from './MeetingMinutes';
 
-const SECTIONS: MinutesSection[] = [
+const FIRST_SECTIONS: MinutesSection[] = [
   {
     title: '서버룰',
     items: [
@@ -67,8 +67,35 @@ const SECTIONS: MinutesSection[] = [
   },
 ];
 
+const SECOND_SECTIONS: MinutesSection[] = [
+  {
+    title: '공지 수정',
+    items: ['미접속 2일 이상 보스한테 개인톡', '호칭 똑바로 빠른 없음'],
+  },
+  {
+    title: '방 분배',
+    items: [
+      '메인방 유지로 진행',
+      '수다방을 두개로 나눌 예정 > 방 인원은 반띵 월마다 제비뽑기 (확정아님)',
+      '수다방 미참여 인원은 대화예정 (무지 티태식 몽실 키미 리바이 오리 미정 불곰)',
+    ],
+  },
+  {
+    title: '마인크래프트 대립 건축',
+    items: [
+      '팀은 일단 세팀정도(팀당 10명) 예상',
+      '인게임 마이크 모드 사용',
+      '1주~2주 간 건축',
+      '건축 끝나면 영상 촬영 등 추가 컨텐츠 진행 예정',
+    ],
+  },
+];
+
 // 회차 목록 (최신 회차를 맨 위에). 새 회의록은 여기에 추가한다
-const MEETINGS: Meeting[] = [{ id: '1', label: '1회차 회의록', date: '2026. 11. 24', sections: SECTIONS }];
+const MEETINGS: Meeting[] = [
+  { id: '2', label: '2회차 회의록', date: '2026. 12. 25 02:00', sections: SECOND_SECTIONS },
+  { id: '1', label: '1회차 회의록', date: '2026. 11. 24', sections: FIRST_SECTIONS },
+];
 
 export default async function PolicyPage() {
   await requireSession('/policy');

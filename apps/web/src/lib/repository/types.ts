@@ -63,6 +63,6 @@ export interface DashboardRepository {
   /** 리더 지정. 팀당 한 명이라 기존 리더는 자동으로 바뀐다. null = 해제 */
   setTeamLeader(id: number, userId: string | null): Promise<boolean>;
   /** 팀에 멤버 추가. 다른 팀에 있었으면 옮긴다 */
-  assignTeamMember(teamId: number, userId: string): Promise<boolean>;
+  assignTeamMembers(teamId: number, userIds: string[]): Promise<boolean>;
   removeTeamMember(teamId: number, userId: string): Promise<boolean>;
 }

@@ -35,7 +35,7 @@ export function createDbRepository(guildId: string, showUserId?: string): Dashbo
     renameTeam: (id, name) => queries.renameTeam(guildId, id, name),
     deleteTeam: (id) => queries.deleteTeam(guildId, id),
     setTeamLeader: (id, userId) => queries.setTeamLeader(guildId, id, userId),
-    assignTeamMember: (teamId, userId) => queries.assignTeamMember(guildId, teamId, userId),
+    assignTeamMembers: (teamId, userIds) => queries.assignTeamMembers(guildId, teamId, userIds),
     removeTeamMember: (teamId, userId) => queries.removeTeamMember(guildId, teamId, userId),
     getVoiceSessionGroups: (userId, range, limit) =>
       queries.getVoiceSessionGroups(guildId, userId, range, limit),

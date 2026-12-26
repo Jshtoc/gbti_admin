@@ -439,13 +439,15 @@ export function createMockRepository(): DashboardRepository {
       return true;
     },
 
-    async assignTeamMember(teamId, userId) {
+    async assignTeamMembers(teamId, userIds) {
       const team = mockTeams.list.find((t) => t.id === teamId);
-      const member = memberById.get(userId);
-      if (!team || !member) return false;
-      if (team.members.some((m) => m.userId === userId)) return true;
-      for (const t of mockTeams.list) dropFromMockTeam(t, userId);
-      team.members.push(toRef(member));
+      if (!team) return false;
+      for (const userId of userIds) {
+        const member = memberById.get(userId);
+        if (!member || team.members.some((m) => m.userId === userId)) continue;
+        for (const t of mockTeams.list) dropFromMockTeam(t, userId);
+        team.members.push(toRef(member));
+      }
       return true;
     },
 

@@ -124,9 +124,22 @@
   color: var(--accent2);
 }
 
-/* 멤버 추가 검색칸을 카드 폭에 맞춘다 */
-.picker > div {
+.add {
   width: 100%;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+
+.add:hover {
+  border-color: var(--border-hover);
 }
 
 .empty {

@@ -982,21 +982,25 @@ export async function setTeamLeader(guildId: string, id: number, userId: string 
   return rows.length > 0;
 }
 
-/** 멤버를 팀에 넣는다. 다른 팀에 있었으면 옮기고 그 팀의 리더였으면 해제한다. 팀이 없으면 false */
-export async function assignTeamMember(guildId: string, teamId: number, userId: string): Promise<boolean> {
+/** 멤버들을 팀에 넣는다 (받은 순서대로 끝에 붙는다). 다른 팀에 있었으면 옮기고 그 팀의 리더였으면 해제한다. 팀이 없으면 false */
+export async function assignTeamMembers(guildId: string, teamId: number, userIds: string[]): Promise<boolean> {
+  if (userIds.length === 0) return true;
+  // now()는 트랜잭션 안에서 같은 값이라 순서대로 1µs씩 더해 팀 안 정렬을 유지한다
+  const rows = userIds.map((userId, i) => sql`(${guildId}, ${userId}, ${teamId}, now() + ${i}::int * interval '1 microsecond')`);
   return getDb().transaction(async (tx) => {
     const team = await tx.execute(sql`
       select id from teams where guild_id = ${guildId} and id = ${teamId} for share
     `);
     if (team.length === 0) return false;
     await tx.execute(sql`
-      insert into team_members (guild_id, user_id, team_id) values (${guildId}, ${userId}, ${teamId})
-      on conflict (guild_id, user_id) do update set team_id = excluded.team_id, added_at = now()
+      insert into team_members (guild_id, user_id, team_id, added_at) values ${sql.join(rows, sql`, `)}
+      on conflict (guild_id, user_id) do update set team_id = excluded.team_id, added_at = excluded.added_at
       where team_members.team_id <> excluded.team_id
     `);
     await tx.execute(sql`
       update teams set leader_user_id = null
-      where guild_id = ${guildId} and leader_user_id = ${userId} and id <> ${teamId}
+      where guild_id = ${guildId} and id <> ${teamId}
+        and leader_user_id in (${sql.join(userIds.map((userId) => sql`${userId}`), sql`, `)})
     `);
     return true;
   });

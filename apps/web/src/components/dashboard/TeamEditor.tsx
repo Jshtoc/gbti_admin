@@ -9,9 +9,9 @@ import { TEAM_NAME_MAX } from '@gbti/db/team';
 import { Avatar } from '@/components/ui/Avatar';
 import { Spinner } from '@/components/ui/Spinner';
 
-import { MemberSelect } from './MemberSelect';
 import formStyles from './PairSearch.module.css';
 import styles from './TeamEditor.module.css';
+import { TeamMemberDialog } from './TeamMemberDialog';
 
 interface TeamEditorProps {
   members: MemberListItem[];
@@ -60,6 +60,8 @@ export function TeamEditor({ members, teams: savedTeams }: TeamEditorProps) {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState<Dragging | null>(null);
+  /** 멤버 추가 팝업을 연 팀 */
+  const [addingTo, setAddingTo] = useState<number | null>(null);
 
   // 저장은 누른 순서대로 하나씩 보낸다 (추가 직후 리더 지정처럼 순서가 중요한 경우)
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -108,14 +110,14 @@ export function TeamEditor({ members, teams: savedTeams }: TeamEditorProps) {
   };
 
   /** 추가와 이동은 같은 동작: 어느 팀에 있든 빼서 대상 팀 끝에 넣는다 */
-  const onAssign = (teamId: number, member: MemberRef) => {
+  const onAssign = (teamId: number, added: MemberRef[]) => {
     setTeams((prev) =>
       prev.map((t) => {
-        const rest = without(t, member.userId);
-        return t.id === teamId ? { ...rest, members: [...rest.members, member] } : rest;
+        const rest = added.reduce((team, m) => without(team, m.userId), t);
+        return t.id === teamId ? { ...rest, members: [...rest.members, ...added] } : rest;
       }),
     );
-    void save('/api/teams/members', 'PUT', { teamId, userId: member.userId });
+    void save('/api/teams/members', 'PUT', { teamId, userIds: added.map((m) => m.userId) });
   };
 
   const onRemove = (teamId: number, userId: string) => {
@@ -127,6 +129,8 @@ export function TeamEditor({ members, teams: savedTeams }: TeamEditorProps) {
     setTeams((prev) => prev.map((t) => (t.id === id ? { ...t, leaderUserId } : t)));
     void save('/api/teams', 'PATCH', { id, leaderUserId });
   };
+
+  const addingTeam = teams.find((t) => t.id === addingTo);
 
   return (
     <>
@@ -152,17 +156,27 @@ export function TeamEditor({ members, teams: savedTeams }: TeamEditorProps) {
             <TeamCard
               key={team.id}
               team={team}
-              candidates={unassigned}
+              onOpenAdd={() => setAddingTo(team.id)}
               dragging={dragging}
               onDragging={setDragging}
               onRename={(name) => onRename(team.id, name)}
               onDelete={() => onDeleteTeam(team.id)}
-              onAssign={(member) => onAssign(team.id, member)}
+              onDropMember={(member) => onAssign(team.id, [member])}
               onRemove={(userId) => onRemove(team.id, userId)}
               onLeader={(userId) => onLeader(team.id, userId)}
             />
           ))}
         </ul>
+      )}
+
+      {addingTeam && (
+        <TeamMemberDialog
+          key={addingTeam.id}
+          teamName={addingTeam.name}
+          candidates={unassigned}
+          onAdd={(added) => onAssign(addingTeam.id, added)}
+          onClose={() => setAddingTo(null)}
+        />
       )}
     </>
   );
@@ -170,18 +184,17 @@ export function TeamEditor({ members, teams: savedTeams }: TeamEditorProps) {
 
 interface TeamCardProps {
   team: Team;
-  /** 아직 팀이 없는 멤버 */
-  candidates: MemberListItem[];
+  onOpenAdd: () => void;
   dragging: Dragging | null;
   onDragging: (dragging: Dragging | null) => void;
   onRename: (name: string) => void;
   onDelete: () => void;
-  onAssign: (member: MemberRef) => void;
+  onDropMember: (member: MemberRef) => void;
   onRemove: (userId: string) => void;
   onLeader: (userId: string | null) => void;
 }
 
-function TeamCard({ team, candidates, dragging, onDragging, onRename, onDelete, onAssign, onRemove, onLeader }: TeamCardProps) {
+function TeamCard({ team, onOpenAdd, dragging, onDragging, onRename, onDelete, onDropMember, onRemove, onLeader }: TeamCardProps) {
   const [over, setOver] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const canDrop = dragging !== null && dragging.fromTeamId !== team.id;
@@ -211,7 +224,7 @@ function TeamCard({ team, candidates, dragging, onDragging, onRename, onDelete, 
         setOver(false);
         if (!canDrop) return;
         e.preventDefault();
-        onAssign(dragging.member);
+        onDropMember(dragging.member);
         onDragging(null);
       }}
     >
@@ -228,17 +241,9 @@ function TeamCard({ team, candidates, dragging, onDragging, onRename, onDelete, 
         </button>
       </div>
 
-      <div className={styles.picker}>
-        <MemberSelect
-          label="멤버 추가"
-          members={candidates}
-          value={undefined}
-          onChange={(userId) => {
-            const m = candidates.find((c) => c.userId === userId);
-            if (m) onAssign({ userId: m.userId, displayName: m.displayName, avatarUrl: m.avatarUrl });
-          }}
-        />
-      </div>
+      <button type="button" className={styles.add} aria-haspopup="dialog" onClick={onOpenAdd}>
+        + 멤버 추가
+      </button>
 
       {team.members.length === 0 ? (
         <p className={styles.empty}>멤버를 추가하거나 여기로 끌어다 놓으세요</p>

@@ -35,6 +35,8 @@
 }
 
 html {
+  /* 스크롤바가 생기거나 없어질 때 화면이 좌우로 밀리지 않게 자리를 항상 비워 둔다 */
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
 }
 

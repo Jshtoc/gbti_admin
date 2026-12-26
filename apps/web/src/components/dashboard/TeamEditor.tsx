@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import type { MemberListItem, MemberRef, Team } from '@gbti/db';
-import { TEAM_NAME_MAX } from '@gbti/db/team';
+import type { MemberListItem, MemberRef, Team, TeamMember } from '@gbti/db';
+import { TEAM_MARKS, TEAM_NAME_MAX, type TeamMark } from '@gbti/db/team';
 
 import { Avatar } from '@/components/ui/Avatar';
 import { Spinner } from '@/components/ui/Spinner';
@@ -18,8 +18,13 @@ interface TeamEditorProps {
   teams: Team[];
 }
 
+const MARKS: Record<TeamMark, { letter: string; label: string }> = {
+  veteran: { letter: 'G', label: '고인물' },
+  newbie: { letter: 'N', label: '뉴비' },
+};
+
 interface Dragging {
-  member: MemberRef;
+  member: TeamMember;
   fromTeamId: number;
 }
 
@@ -110,7 +115,7 @@ export function TeamEditor({ members, teams: savedTeams }: TeamEditorProps) {
   };
 
   /** 추가와 이동은 같은 동작: 어느 팀에 있든 빼서 대상 팀 끝에 넣는다 */
-  const onAssign = (teamId: number, added: MemberRef[]) => {
+  const onAssign = (teamId: number, added: TeamMember[]) => {
     setTeams((prev) =>
       prev.map((t) => {
         const rest = added.reduce((team, m) => without(team, m.userId), t);
@@ -123,6 +128,13 @@ export function TeamEditor({ members, teams: savedTeams }: TeamEditorProps) {
   const onRemove = (teamId: number, userId: string) => {
     setTeams((prev) => prev.map((t) => (t.id === teamId ? without(t, userId) : t)));
     void save('/api/teams/members', 'DELETE', { teamId, userId });
+  };
+
+  const onMark = (teamId: number, userId: string, mark: TeamMark | null) => {
+    setTeams((prev) =>
+      prev.map((t) => (t.id === teamId ? { ...t, members: t.members.map((m) => (m.userId === userId ? { ...m, mark } : m)) } : t)),
+    );
+    void save('/api/teams/members', 'PATCH', { teamId, userId, mark });
   };
 
   const onLeader = (id: number, leaderUserId: string | null) => {
@@ -164,6 +176,7 @@ export function TeamEditor({ members, teams: savedTeams }: TeamEditorProps) {
               onDropMember={(member) => onAssign(team.id, [member])}
               onRemove={(userId) => onRemove(team.id, userId)}
               onLeader={(userId) => onLeader(team.id, userId)}
+              onMark={(userId, mark) => onMark(team.id, userId, mark)}
             />
           ))}
         </ul>
@@ -174,7 +187,7 @@ export function TeamEditor({ members, teams: savedTeams }: TeamEditorProps) {
           key={addingTeam.id}
           teamName={addingTeam.name}
           candidates={unassigned}
-          onAdd={(added) => onAssign(addingTeam.id, added)}
+          onAdd={(added) => onAssign(addingTeam.id, added.map((m) => ({ ...m, mark: null })))}
           onClose={() => setAddingTo(null)}
         />
       )}
@@ -189,12 +202,13 @@ interface TeamCardProps {
   onDragging: (dragging: Dragging | null) => void;
   onRename: (name: string) => void;
   onDelete: () => void;
-  onDropMember: (member: MemberRef) => void;
+  onDropMember: (member: TeamMember) => void;
   onRemove: (userId: string) => void;
   onLeader: (userId: string | null) => void;
+  onMark: (userId: string, mark: TeamMark | null) => void;
 }
 
-function TeamCard({ team, onOpenAdd, dragging, onDragging, onRename, onDelete, onDropMember, onRemove, onLeader }: TeamCardProps) {
+function TeamCard({ team, onOpenAdd, dragging, onDragging, onRename, onDelete, onDropMember, onRemove, onLeader, onMark }: TeamCardProps) {
   const [over, setOver] = useState(false);
   const [confirming, setConfirming] = useState(false);
   // 리더를 맨 위에, 나머지는 들어온 순서 그대로
@@ -274,7 +288,30 @@ function TeamCard({ team, onOpenAdd, dragging, onDragging, onRename, onDelete, o
                   {m.displayName}
                 </span>
                 {isLeader && <span className={styles.badge}>리더</span>}
+                {m.mark && (
+                  <span className={styles.badge} data-mark={m.mark} title={MARKS[m.mark].label}>
+                    {MARKS[m.mark].letter}
+                  </span>
+                )}
                 <span className={styles.actions}>
+                  {TEAM_MARKS.map((mark) => {
+                    const { letter, label } = MARKS[mark];
+                    const isOn = m.mark === mark;
+                    return (
+                      <button
+                        key={mark}
+                        type="button"
+                        className={styles.mark}
+                        data-mark={mark}
+                        aria-pressed={isOn}
+                        aria-label={`${m.displayName} ${label} 표시`}
+                        title={isOn ? `${label} 표시 해제` : `${label} 표시`}
+                        onClick={() => onMark(m.userId, isOn ? null : mark)}
+                      >
+                        {letter}
+                      </button>
+                    );
+                  })}
                   <button
                     type="button"
                     className={styles.crown}

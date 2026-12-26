@@ -13,6 +13,9 @@
   --accent2: #ff7a5c;
   --good: #00c96b;
   --good2: #6ee7b7;
+  /* 멤버 구성 편집기의 고인물(파랑)·뉴비(노랑) 표시 */
+  --veteran: #4da3ff;
+  --newbie: #ffd23f;
   --radius: 18px;
   --radius-sm: 12px;
   --transition: 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);

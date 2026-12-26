@@ -213,12 +213,25 @@
   font-weight: 700;
 }
 
+.badge[data-mark='veteran'] {
+  border-color: rgba(77, 163, 255, 0.4);
+  background: rgba(77, 163, 255, 0.1);
+  color: var(--veteran);
+}
+
+.badge[data-mark='newbie'] {
+  border-color: rgba(255, 210, 63, 0.4);
+  background: rgba(255, 210, 63, 0.1);
+  color: var(--newbie);
+}
+
 .actions {
   flex-shrink: 0;
   display: inline-flex;
   margin-left: auto;
 }
 
+.mark,
 .crown,
 .remove {
   display: inline-flex;
@@ -236,6 +249,14 @@
     color 0.2s;
 }
 
+.mark {
+  width: 26px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mark:hover,
 .crown:hover,
 .remove:hover {
   background: var(--bg3);
@@ -244,6 +265,14 @@
 
 .crown[aria-pressed='true'] {
   color: var(--accent2);
+}
+
+.mark[data-mark='veteran'][aria-pressed='true'] {
+  color: var(--veteran);
+}
+
+.mark[data-mark='newbie'][aria-pressed='true'] {
+  color: var(--newbie);
 }
 
 @media (max-width: 640px) {
@@ -258,6 +287,11 @@
   .crown,
   .remove {
     width: 38px;
+    height: 38px;
+  }
+
+  .mark {
+    width: 32px;
     height: 38px;
   }
 }

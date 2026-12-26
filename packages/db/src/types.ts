@@ -1,4 +1,5 @@
 // 대시보드가 읽는 집계 결과(read model). 목데이터/DB 구현이 같은 타입을 반환한다.
+import type { TeamMark } from './team';
 
 /** 반열린 구간 [from, to) */
 export interface DateRange {
@@ -168,6 +169,12 @@ export interface PairTimer {
 /** 타이머 등록 결과: ok / 같은 두 멤버가 이미 격리 중 / 멤버를 찾을 수 없음 */
 export type AddPairTimerResult = { status: 'ok'; id: number } | { status: 'duplicate' } | { status: 'unknown_member' };
 
+/** 팀에 속한 멤버 */
+export interface TeamMember extends MemberRef {
+  /** 고인물/뉴비 표시. null = 없음 */
+  mark: TeamMark | null;
+}
+
 /** 멤버 구성 편집기의 팀 */
 export interface Team {
   id: number;
@@ -175,5 +182,5 @@ export interface Team {
   /** null = 리더 없음 */
   leaderUserId: string | null;
   /** 팀에 들어온 순 */
-  members: MemberRef[];
+  members: TeamMember[];
 }

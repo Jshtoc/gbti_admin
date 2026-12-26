@@ -17,7 +17,7 @@ export default async function TeamsPage() {
       <PageHero
         eyebrow="Team builder"
         title="멤버 구성 편집기"
-        description="팀을 만들어 멤버를 추가하고, 드래그해서 다른 팀으로 옮기세요 · 왕관을 누르면 팀 리더로 지정 · 바뀐 내용은 바로 저장"
+        description="팀을 만들어 멤버를 추가하고, 드래그해서 다른 팀으로 옮기세요 · 왕관을 누르면 팀 리더로 지정 · G는 고인물, N은 뉴비 표시 · 바뀐 내용은 바로 저장"
       />
       <section className={styles.section}>
         <TeamEditor members={members} teams={teams} />

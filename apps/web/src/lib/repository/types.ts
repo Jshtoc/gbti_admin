@@ -17,6 +17,7 @@ import type {
   PairTimer,
   PartnerTime,
   Team,
+  TeamMark,
   VoiceSessionGroup,
 } from '@gbti/db';
 
@@ -64,5 +65,7 @@ export interface DashboardRepository {
   setTeamLeader(id: number, userId: string | null): Promise<boolean>;
   /** 팀에 멤버 추가. 다른 팀에 있었으면 옮긴다 */
   assignTeamMembers(teamId: number, userIds: string[]): Promise<boolean>;
+  /** 고인물/뉴비 표시. null = 해제 */
+  setTeamMemberMark(teamId: number, userId: string, mark: TeamMark | null): Promise<boolean>;
   removeTeamMember(teamId: number, userId: string): Promise<boolean>;
 }

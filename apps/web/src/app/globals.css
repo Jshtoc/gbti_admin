@@ -19,7 +19,7 @@
   --radius: 18px;
   --radius-sm: 12px;
   --transition: 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --container: 1180px;
+  --container: 1440px;
 
   --font-display: var(--font-syne), var(--font-noto-kr), sans-serif;
   --font-body: var(--font-inter), var(--font-noto-kr), system-ui, sans-serif;

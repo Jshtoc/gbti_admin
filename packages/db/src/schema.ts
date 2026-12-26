@@ -282,3 +282,34 @@ export const pairTimerViolations = pgTable(
     index('pair_timer_violations_timer_idx').on(t.timerId, t.startedAt),
   ],
 );
+
+/**
+ * 멤버 구성 편집기의 팀. 활동 기록이 아니라 보관 기간(10일) 정리 대상이 아니다.
+ * 리더는 팀당 한 명이라 팀 쪽에 둔다 (null = 리더 없음).
+ */
+export const teams = pgTable(
+  'teams',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    guildId: text('guild_id').notNull(),
+    name: text('name').notNull(),
+    leaderUserId: text('leader_user_id'),
+    createdAt: tstz('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('teams_guild_idx').on(t.guildId, t.id)],
+);
+
+/** 팀에 속한 멤버. 한 멤버는 한 팀에만 들어간다 (기본 키가 멤버 기준). 팀을 지우면 같이 지워진다 */
+export const teamMembers = pgTable(
+  'team_members',
+  {
+    guildId: text('guild_id').notNull(),
+    userId: text('user_id').notNull(),
+    teamId: bigint('team_id', { mode: 'number' })
+      .notNull()
+      .references(() => teams.id, { onDelete: 'cascade' }),
+    /** 이 팀에 들어온 시각 (팀 안 정렬 순서) */
+    addedAt: tstz('added_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.guildId, t.userId] }), index('team_members_team_idx').on(t.teamId, t.addedAt)],
+);

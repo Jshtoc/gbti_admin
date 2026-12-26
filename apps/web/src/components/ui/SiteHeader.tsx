@@ -1,18 +1,18 @@
 import Link from 'next/link';
 
 import { logout } from '@/app/login/actions';
+import type { SessionRole } from '@/lib/auth/session';
 
 import styles from './SiteHeader.module.css';
 import { TabNav } from './TabNav';
 
 interface SiteHeaderProps {
   dataSource: 'db' | 'mock';
-  loggedIn: boolean;
-  /** 개요 전용 계정은 허용된 탭만 보이고, PC에서는 이 헤더 대신 GuestSidebar를 쓴다 */
-  guest?: boolean;
+  /** null = 비로그인. 계정마다 보이는 탭이 다르고, 개요 전용 계정은 PC에서 이 헤더 대신 GuestSidebar를 쓴다 */
+  role: SessionRole | null;
 }
 
-export function SiteHeader({ dataSource, loggedIn, guest = false }: SiteHeaderProps) {
+export function SiteHeader({ dataSource, role }: SiteHeaderProps) {
   return (
     <header className={styles.header}>
       <div className={`container ${styles.inner}`}>
@@ -24,7 +24,7 @@ export function SiteHeader({ dataSource, loggedIn, guest = false }: SiteHeaderPr
             <span className={styles.dot} aria-hidden="true" />
             {dataSource === 'db' ? 'Live · PostgreSQL' : 'Mock data'}
           </div>
-          {loggedIn && (
+          {role && (
             <form action={logout}>
               <button type="submit" className={styles.logout}>
                 로그아웃
@@ -33,7 +33,7 @@ export function SiteHeader({ dataSource, loggedIn, guest = false }: SiteHeaderPr
           )}
         </div>
       </div>
-      {loggedIn && <TabNav guest={guest} />}
+      {role && <TabNav role={role} />}
     </header>
   );
 }

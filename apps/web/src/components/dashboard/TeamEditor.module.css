@@ -1,0 +1,257 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-bottom: 20px;
+}
+
+.summary {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.num,
+.count {
+  font-family: var(--font-num);
+  font-weight: 400;
+}
+
+.num {
+  font-size: 15px;
+  color: var(--fg);
+}
+
+.error {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--accent2);
+}
+
+.noTeams {
+  padding: 48px 16px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+}
+
+.card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.card[data-over] {
+  border-color: var(--accent);
+  background: var(--bg3);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.teamName {
+  flex: 1;
+  min-width: 0;
+  margin-left: -8px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  transition: border-color 0.2s;
+}
+
+.teamName:hover,
+.teamName:focus {
+  border-color: var(--border-hover);
+}
+
+.count {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.deleteTeam {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 0.3s,
+    color 0.3s;
+}
+
+.deleteTeam:hover {
+  border-color: var(--border-hover);
+  color: var(--fg);
+}
+
+.deleteTeam[data-confirm] {
+  border-color: var(--accent);
+  color: var(--accent2);
+}
+
+/* 멤버 추가 검색칸을 카드 폭에 맞춘다 */
+.picker > div {
+  width: 100%;
+}
+
+.empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88px;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.members {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  cursor: grab;
+  user-select: none;
+  transition:
+    border-color 0.2s,
+    opacity 0.2s;
+}
+
+.member:hover {
+  border-color: var(--border-hover);
+}
+
+.member[data-dragging] {
+  opacity: 0.4;
+}
+
+/* 아바타 이미지가 따로 끌리지 않고 멤버 줄 전체가 끌리게 */
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border: 1px solid rgba(255, 61, 0, 0.4);
+  border-radius: 999px;
+  background: rgba(255, 61, 0, 0.1);
+  color: var(--accent2);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.actions {
+  flex-shrink: 0;
+  display: inline-flex;
+  margin-left: auto;
+}
+
+.crown,
+.remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.crown:hover,
+.remove:hover {
+  background: var(--bg3);
+  color: var(--fg);
+}
+
+.crown[aria-pressed='true'] {
+  color: var(--accent2);
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .crown,
+  .remove {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .member {
+    transition: none;
+  }
+}

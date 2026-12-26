@@ -16,6 +16,7 @@ import type {
   PairTime,
   PairTimer,
   PartnerTime,
+  Team,
   VoiceSessionGroup,
 } from '@gbti/db';
 
@@ -52,4 +53,16 @@ export interface DashboardRepository {
   addPairTimer(aId: string, bId: string): Promise<AddPairTimerResult>;
   /** 끼리끼리 타이머 삭제. 없으면 false */
   deletePairTimer(id: number): Promise<boolean>;
+  /** 멤버 구성 편집기의 팀 목록 (만든 순) */
+  getTeams(): Promise<Team[]>;
+  /** 팀 생성. 새 팀의 id를 돌려준다 */
+  createTeam(name: string): Promise<number>;
+  /** 아래 팀 수정은 대상(팀·팀 멤버)이 없으면 false */
+  renameTeam(id: number, name: string): Promise<boolean>;
+  deleteTeam(id: number): Promise<boolean>;
+  /** 리더 지정. 팀당 한 명이라 기존 리더는 자동으로 바뀐다. null = 해제 */
+  setTeamLeader(id: number, userId: string | null): Promise<boolean>;
+  /** 팀에 멤버 추가. 다른 팀에 있었으면 옮긴다 */
+  assignTeamMember(teamId: number, userId: string): Promise<boolean>;
+  removeTeamMember(teamId: number, userId: string): Promise<boolean>;
 }

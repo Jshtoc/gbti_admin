@@ -14,6 +14,7 @@ import type {
   MemberRef,
   PairTimer,
   PartnerTime,
+  Team,
   VoiceSessionGroup,
 } from '@gbti/db';
 import { FIRST_JOIN_DAY_START_HOUR, FIRST_JOIN_DAYS } from '@gbti/db/firstJoin';
@@ -314,6 +315,20 @@ const mockPairTimers = ((globalThis as { __gbtiMockPairTimers?: { list: PairTime
   seq: 0,
 });
 
+const mockTeams = ((globalThis as { __gbtiMockTeams?: { list: Team[]; seq: number } }).__gbtiMockTeams ??= {
+  list: [],
+  seq: 0,
+});
+
+/** 팀에서 멤버를 빼고, 리더였으면 해제한다. 없으면 false */
+function dropFromMockTeam(team: Team, userId: string): boolean {
+  const i = team.members.findIndex((m) => m.userId === userId);
+  if (i < 0) return false;
+  team.members.splice(i, 1);
+  if (team.leaderUserId === userId) team.leaderUserId = null;
+  return true;
+}
+
 export function createMockRepository(): DashboardRepository {
   const data = generate(new Date());
   const memberById = new Map(MEMBERS.map((m) => [m.userId, m]));
@@ -390,6 +405,53 @@ export function createMockRepository(): DashboardRepository {
       if (i < 0) return false;
       mockPairTimers.list.splice(i, 1);
       return true;
+    },
+
+    // 멤버 구성 편집기: 끼리끼리 타이머처럼 서버 메모리에만 둔다
+    async getTeams() {
+      return mockTeams.list.map((t) => ({ ...t, members: t.members.filter((m) => isCounted(m.userId)) }));
+    },
+
+    async createTeam(name) {
+      const id = ++mockTeams.seq;
+      mockTeams.list.push({ id, name, leaderUserId: null, members: [] });
+      return id;
+    },
+
+    async renameTeam(id, name) {
+      const team = mockTeams.list.find((t) => t.id === id);
+      if (!team) return false;
+      team.name = name;
+      return true;
+    },
+
+    async deleteTeam(id) {
+      const i = mockTeams.list.findIndex((t) => t.id === id);
+      if (i < 0) return false;
+      mockTeams.list.splice(i, 1);
+      return true;
+    },
+
+    async setTeamLeader(id, userId) {
+      const team = mockTeams.list.find((t) => t.id === id);
+      if (!team || (userId !== null && !team.members.some((m) => m.userId === userId))) return false;
+      team.leaderUserId = userId;
+      return true;
+    },
+
+    async assignTeamMember(teamId, userId) {
+      const team = mockTeams.list.find((t) => t.id === teamId);
+      const member = memberById.get(userId);
+      if (!team || !member) return false;
+      if (team.members.some((m) => m.userId === userId)) return true;
+      for (const t of mockTeams.list) dropFromMockTeam(t, userId);
+      team.members.push(toRef(member));
+      return true;
+    },
+
+    async removeTeamMember(teamId, userId) {
+      const team = mockTeams.list.find((t) => t.id === teamId);
+      return team ? dropFromMockTeam(team, userId) : false;
     },
 
     async getMembers() {

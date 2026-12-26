@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
+import type { SessionRole } from '@/lib/auth/session';
 import { isMenuActive, menuFor } from '@/lib/menu';
 
 import styles from './TabNav.module.css';
 
 /** 상단 탭 메뉴 */
-export function TabNav({ guest = false }: { guest?: boolean }) {
+export function TabNav({ role }: { role: SessionRole }) {
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
 
@@ -25,7 +26,7 @@ export function TabNav({ guest = false }: { guest?: boolean }) {
 
   return (
     <nav ref={navRef} className={`container ${styles.nav}`} aria-label="메뉴">
-      {menuFor(guest).map((tab) => (
+      {menuFor(role).map((tab) => (
         <Link key={tab.href} href={tab.href} className={styles.tab} aria-current={isMenuActive(tab.href, pathname) ? 'page' : undefined}>
           {tab.label}
         </Link>

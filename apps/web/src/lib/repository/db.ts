@@ -30,6 +30,13 @@ export function createDbRepository(guildId: string, showUserId?: string): Dashbo
     },
     addPairTimer: (aId, bId) => queries.addPairTimer(guildId, aId, bId),
     deletePairTimer: (id) => queries.deletePairTimer(guildId, id),
+    getTeams: () => queries.getTeams(guildId, showUserId),
+    createTeam: (name) => queries.createTeam(guildId, name),
+    renameTeam: (id, name) => queries.renameTeam(guildId, id, name),
+    deleteTeam: (id) => queries.deleteTeam(guildId, id),
+    setTeamLeader: (id, userId) => queries.setTeamLeader(guildId, id, userId),
+    assignTeamMember: (teamId, userId) => queries.assignTeamMember(guildId, teamId, userId),
+    removeTeamMember: (teamId, userId) => queries.removeTeamMember(guildId, teamId, userId),
     getVoiceSessionGroups: (userId, range, limit) =>
       queries.getVoiceSessionGroups(guildId, userId, range, limit),
   };

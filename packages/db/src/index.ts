@@ -5,4 +5,5 @@ export * from './memberFilter';
 export * from './retention';
 export * from './firstJoin';
 export * from './pairTimer';
+export * from './team';
 export type * from './types';

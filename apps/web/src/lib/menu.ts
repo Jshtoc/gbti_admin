@@ -1,6 +1,10 @@
+import type { SessionRole } from './auth/session';
+
 export interface MenuItem {
   href: string;
   label: string;
+  /** 제한 계정(viewer)에만 보이는 메뉴 */
+  viewerOnly?: boolean;
 }
 
 const MENU: MenuItem[] = [
@@ -12,14 +16,16 @@ const MENU: MenuItem[] = [
   { href: '/pair-timer', label: '끼리끼리 타이머' },
   // 임시 비활성화: { href: '/off-control', label: '온 오프 컨트롤 유저' },
   { href: '/departed', label: '탈퇴 유저' },
+  { href: '/teams', label: '멤버 구성 편집기', viewerOnly: true },
   { href: '/policy', label: '회의록' },
 ];
 /** 개요 전용 계정에 보이는 메뉴 */
 const GUEST_PATHS = ['/', '/pair-timer', '/departed', '/policy'];
-const OTHER_PAGES = ['/last-seen', '/avg-join', '/idle', '/pair', '/pair-timer', '/off-control', '/departed', '/policy'];
+const OTHER_PAGES = ['/last-seen', '/avg-join', '/idle', '/pair', '/pair-timer', '/off-control', '/departed', '/teams', '/policy'];
 
-export function menuFor(guest: boolean): MenuItem[] {
-  return guest ? MENU.filter((m) => GUEST_PATHS.includes(m.href)) : MENU;
+export function menuFor(role: SessionRole): MenuItem[] {
+  if (role === 'guest') return MENU.filter((m) => GUEST_PATHS.includes(m.href));
+  return MENU.filter((m) => !m.viewerOnly || role === 'viewer');
 }
 
 const isUnder = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);

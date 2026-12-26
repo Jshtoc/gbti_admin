@@ -22,7 +22,7 @@ export function SideNav() {
 
   return (
     <nav className={styles.nav} aria-label="메뉴">
-      {menuFor(true).map((item) => (
+      {menuFor('guest').map((item) => (
         <Link key={item.href} href={item.href} className={styles.item} aria-current={isMenuActive(item.href, pathname) ? 'page' : undefined}>
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             {ICONS[item.href]}

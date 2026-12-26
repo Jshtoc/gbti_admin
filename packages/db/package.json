@@ -10,7 +10,8 @@
     "./memberFilter": "./src/memberFilter.ts",
     "./retention": "./src/retention.ts",
     "./firstJoin": "./src/firstJoin.ts",
-    "./pairTimer": "./src/pairTimer.ts"
+    "./pairTimer": "./src/pairTimer.ts",
+    "./team": "./src/team.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

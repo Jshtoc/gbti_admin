@@ -51,7 +51,6 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const role = await getRole();
-  const loggedIn = role !== null;
   const guest = role === 'guest';
   const dataSource = process.env.DATA_SOURCE === 'db' ? 'db' : 'mock';
   return (
@@ -59,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       {/* 개요 전용 계정은 PC에서 왼쪽 메뉴 + 넓은 본문 (globals.css의 data-shell) */}
       <body data-shell={guest ? 'guest' : undefined}>
         {guest && <GuestSidebar dataSource={dataSource} />}
-        <SiteHeader dataSource={dataSource} loggedIn={loggedIn} guest={guest} />
+        <SiteHeader dataSource={dataSource} role={role} />
         <main>{children}</main>
       </body>
     </html>

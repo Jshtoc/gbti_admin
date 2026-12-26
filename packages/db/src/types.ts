@@ -167,3 +167,13 @@ export interface PairTimer {
 
 /** 타이머 등록 결과: ok / 같은 두 멤버가 이미 격리 중 / 멤버를 찾을 수 없음 */
 export type AddPairTimerResult = { status: 'ok'; id: number } | { status: 'duplicate' } | { status: 'unknown_member' };
+
+/** 멤버 구성 편집기의 팀 */
+export interface Team {
+  id: number;
+  name: string;
+  /** null = 리더 없음 */
+  leaderUserId: string | null;
+  /** 팀에 들어온 순 */
+  members: MemberRef[];
+}

@@ -26,6 +26,7 @@ import type {
   PairTimer,
   PairTimerViolation,
   PartnerTime,
+  Team,
   VoiceSessionGroup,
 } from './types';
 
@@ -907,4 +908,113 @@ export async function deletePairTimer(guildId: string, id: number): Promise<bool
     delete from pair_timers where guild_id = ${guildId} and id = ${id} returning id
   `);
   return rows.length > 0;
+}
+
+/** 멤버 구성 편집기의 팀 목록 (만든 순). 서버를 나간 멤버와 통계 제외 멤버는 빼고 보여준다 */
+export async function getTeams(guildId: string, show?: string): Promise<Team[]> {
+  const rows = await getDb().execute<{
+    id: number | string;
+    name: string;
+    leader_user_id: string | null;
+    user_id: string | null;
+    display_name: string | null;
+    avatar_url: string | null;
+  }>(sql`
+    select t.id, t.name, t.leader_user_id, p.user_id, p.display_name, p.avatar_url
+    from teams t
+    left join (
+      select tm.team_id, tm.added_at, m.user_id, m.display_name, m.avatar_url
+      from team_members tm
+      join members m on m.guild_id = tm.guild_id and m.user_id = tm.user_id
+      where tm.guild_id = ${guildId} and m.left_at is null and not m.is_bot and ${notExcludedMember('m', { show })}
+    ) p on p.team_id = t.id
+    where t.guild_id = ${guildId}
+    order by t.id, p.added_at, p.user_id
+  `);
+
+  const byId = new Map<number, Team>();
+  for (const r of rows) {
+    const id = Number(r.id);
+    const team = byId.get(id) ?? { id, name: r.name, leaderUserId: r.leader_user_id, members: [] };
+    byId.set(id, team);
+    if (r.user_id) team.members.push({ userId: r.user_id, displayName: r.display_name ?? '', avatarUrl: r.avatar_url });
+  }
+  return [...byId.values()];
+}
+
+export async function createTeam(guildId: string, name: string): Promise<number> {
+  const rows = await getDb().execute<{ id: number | string }>(sql`
+    insert into teams (guild_id, name) values (${guildId}, ${name}) returning id
+  `);
+  return Number(rows[0]!.id);
+}
+
+/** 팀 이름 변경. 팀이 없으면 false */
+export async function renameTeam(guildId: string, id: number, name: string): Promise<boolean> {
+  const rows = await getDb().execute(sql`
+    update teams set name = ${name} where guild_id = ${guildId} and id = ${id} returning id
+  `);
+  return rows.length > 0;
+}
+
+/** 팀 삭제 (속한 멤버 배정도 같이 지워진다). 팀이 없으면 false */
+export async function deleteTeam(guildId: string, id: number): Promise<boolean> {
+  const rows = await getDb().execute(sql`
+    delete from teams where guild_id = ${guildId} and id = ${id} returning id
+  `);
+  return rows.length > 0;
+}
+
+/** 팀 리더 지정 (기존 리더는 자동으로 바뀐다). null = 리더 해제. 그 팀 멤버가 아니거나 팀이 없으면 false */
+export async function setTeamLeader(guildId: string, id: number, userId: string | null): Promise<boolean> {
+  const isMember =
+    userId === null
+      ? sql`true`
+      : sql`exists (
+          select 1 from team_members tm
+          where tm.guild_id = ${guildId} and tm.team_id = ${id} and tm.user_id = ${userId}
+        )`;
+  const rows = await getDb().execute(sql`
+    update teams set leader_user_id = ${userId}
+    where guild_id = ${guildId} and id = ${id} and ${isMember}
+    returning id
+  `);
+  return rows.length > 0;
+}
+
+/** 멤버를 팀에 넣는다. 다른 팀에 있었으면 옮기고 그 팀의 리더였으면 해제한다. 팀이 없으면 false */
+export async function assignTeamMember(guildId: string, teamId: number, userId: string): Promise<boolean> {
+  return getDb().transaction(async (tx) => {
+    const team = await tx.execute(sql`
+      select id from teams where guild_id = ${guildId} and id = ${teamId} for share
+    `);
+    if (team.length === 0) return false;
+    await tx.execute(sql`
+      insert into team_members (guild_id, user_id, team_id) values (${guildId}, ${userId}, ${teamId})
+      on conflict (guild_id, user_id) do update set team_id = excluded.team_id, added_at = now()
+      where team_members.team_id <> excluded.team_id
+    `);
+    await tx.execute(sql`
+      update teams set leader_user_id = null
+      where guild_id = ${guildId} and leader_user_id = ${userId} and id <> ${teamId}
+    `);
+    return true;
+  });
+}
+
+/** 팀에서 멤버를 뺀다 (리더였으면 해제). 그 팀에 없으면 false */
+export async function removeTeamMember(guildId: string, teamId: number, userId: string): Promise<boolean> {
+  return getDb().transaction(async (tx) => {
+    const rows = await tx.execute(sql`
+      delete from team_members
+      where guild_id = ${guildId} and team_id = ${teamId} and user_id = ${userId}
+      returning user_id
+    `);
+    if (rows.length === 0) return false;
+    await tx.execute(sql`
+      update teams set leader_user_id = null
+      where guild_id = ${guildId} and id = ${teamId} and leader_user_id = ${userId}
+    `);
+    return true;
+  });
 }

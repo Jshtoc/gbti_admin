@@ -197,6 +197,9 @@ interface TeamCardProps {
 function TeamCard({ team, onOpenAdd, dragging, onDragging, onRename, onDelete, onDropMember, onRemove, onLeader }: TeamCardProps) {
   const [over, setOver] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  // 리더를 맨 위에, 나머지는 들어온 순서 그대로
+  const isLeaderOf = (m: MemberRef) => m.userId === team.leaderUserId;
+  const ordered = [...team.members.filter(isLeaderOf), ...team.members.filter((m) => !isLeaderOf(m))];
   const canDrop = dragging !== null && dragging.fromTeamId !== team.id;
 
   // 확인 상태는 3초 뒤 풀린다 (실수로 한 번 누른 것 방지)
@@ -249,8 +252,8 @@ function TeamCard({ team, onOpenAdd, dragging, onDragging, onRename, onDelete, o
         <p className={styles.empty}>멤버를 추가하거나 여기로 끌어다 놓으세요</p>
       ) : (
         <ul className={styles.members}>
-          {team.members.map((m) => {
-            const isLeader = team.leaderUserId === m.userId;
+          {ordered.map((m) => {
+            const isLeader = isLeaderOf(m);
             return (
               <li
                 key={m.userId}

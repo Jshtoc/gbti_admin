@@ -193,6 +193,21 @@
   pointer-events: none;
 }
 
+/* 자리가 모자라면 이름을 줄이지 않고 뱃지를 아래 줄로 내린다 */
+.who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.badges {
+  display: inline-flex;
+  gap: 4px;
+}
+
 .name {
   min-width: 0;
   overflow: hidden;

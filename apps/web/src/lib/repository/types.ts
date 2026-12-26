@@ -65,7 +65,7 @@ export interface DashboardRepository {
   setTeamLeader(id: number, userId: string | null): Promise<boolean>;
   /** 팀에 멤버 추가. 다른 팀에 있었으면 옮긴다 */
   assignTeamMembers(teamId: number, userIds: string[]): Promise<boolean>;
-  /** 고인물/뉴비 표시. null = 해제 */
-  setTeamMemberMark(teamId: number, userId: string, mark: TeamMark | null): Promise<boolean>;
+  /** 고인물/뉴비 표시를 받은 값으로 바꾼다. 빈 배열 = 모두 해제 */
+  setTeamMemberMarks(teamId: number, userId: string, marks: TeamMark[]): Promise<boolean>;
   removeTeamMember(teamId: number, userId: string): Promise<boolean>;
 }

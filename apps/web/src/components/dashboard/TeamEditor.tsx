@@ -130,11 +130,11 @@ export function TeamEditor({ members, teams: savedTeams }: TeamEditorProps) {
     void save('/api/teams/members', 'DELETE', { teamId, userId });
   };
 
-  const onMark = (teamId: number, userId: string, mark: TeamMark | null) => {
+  const onMarks = (teamId: number, userId: string, marks: TeamMark[]) => {
     setTeams((prev) =>
-      prev.map((t) => (t.id === teamId ? { ...t, members: t.members.map((m) => (m.userId === userId ? { ...m, mark } : m)) } : t)),
+      prev.map((t) => (t.id === teamId ? { ...t, members: t.members.map((m) => (m.userId === userId ? { ...m, marks } : m)) } : t)),
     );
-    void save('/api/teams/members', 'PATCH', { teamId, userId, mark });
+    void save('/api/teams/members', 'PATCH', { teamId, userId, marks });
   };
 
   const onLeader = (id: number, leaderUserId: string | null) => {
@@ -176,7 +176,7 @@ export function TeamEditor({ members, teams: savedTeams }: TeamEditorProps) {
               onDropMember={(member) => onAssign(team.id, [member])}
               onRemove={(userId) => onRemove(team.id, userId)}
               onLeader={(userId) => onLeader(team.id, userId)}
-              onMark={(userId, mark) => onMark(team.id, userId, mark)}
+              onMarks={(userId, marks) => onMarks(team.id, userId, marks)}
             />
           ))}
         </ul>
@@ -187,7 +187,7 @@ export function TeamEditor({ members, teams: savedTeams }: TeamEditorProps) {
           key={addingTeam.id}
           teamName={addingTeam.name}
           candidates={unassigned}
-          onAdd={(added) => onAssign(addingTeam.id, added.map((m) => ({ ...m, mark: null })))}
+          onAdd={(added) => onAssign(addingTeam.id, added.map((m) => ({ ...m, marks: [] })))}
           onClose={() => setAddingTo(null)}
         />
       )}
@@ -205,10 +205,10 @@ interface TeamCardProps {
   onDropMember: (member: TeamMember) => void;
   onRemove: (userId: string) => void;
   onLeader: (userId: string | null) => void;
-  onMark: (userId: string, mark: TeamMark | null) => void;
+  onMarks: (userId: string, marks: TeamMark[]) => void;
 }
 
-function TeamCard({ team, onOpenAdd, dragging, onDragging, onRename, onDelete, onDropMember, onRemove, onLeader, onMark }: TeamCardProps) {
+function TeamCard({ team, onOpenAdd, dragging, onDragging, onRename, onDelete, onDropMember, onRemove, onLeader, onMarks }: TeamCardProps) {
   const [over, setOver] = useState(false);
   const [confirming, setConfirming] = useState(false);
   // 리더를 맨 위에, 나머지는 들어온 순서 그대로
@@ -284,19 +284,25 @@ function TeamCard({ team, onOpenAdd, dragging, onDragging, onRename, onDelete, o
                 <span className={styles.avatar}>
                   <Avatar name={m.displayName} src={m.avatarUrl} size="sm" />
                 </span>
-                <span className={styles.name} title={m.displayName}>
-                  {m.displayName}
-                </span>
-                {isLeader && <span className={styles.badge}>리더</span>}
-                {m.mark && (
-                  <span className={styles.badge} data-mark={m.mark} title={MARKS[m.mark].label}>
-                    {MARKS[m.mark].letter}
+                <span className={styles.who}>
+                  <span className={styles.name} title={m.displayName}>
+                    {m.displayName}
                   </span>
-                )}
+                  {(isLeader || m.marks.length > 0) && (
+                    <span className={styles.badges}>
+                      {isLeader && <span className={styles.badge}>리더</span>}
+                      {m.marks.map((mark) => (
+                        <span key={mark} className={styles.badge} data-mark={mark} title={MARKS[mark].label}>
+                          {MARKS[mark].letter}
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                </span>
                 <span className={styles.actions}>
                   {TEAM_MARKS.map((mark) => {
                     const { letter, label } = MARKS[mark];
-                    const isOn = m.mark === mark;
+                    const isOn = m.marks.includes(mark);
                     return (
                       <button
                         key={mark}
@@ -306,7 +312,7 @@ function TeamCard({ team, onOpenAdd, dragging, onDragging, onRename, onDelete, o
                         aria-pressed={isOn}
                         aria-label={`${m.displayName} ${label} 표시`}
                         title={isOn ? `${label} 표시 해제` : `${label} 표시`}
-                        onClick={() => onMark(m.userId, isOn ? null : mark)}
+                        onClick={() => onMarks(m.userId, TEAM_MARKS.filter((x) => (x === mark ? !isOn : m.marks.includes(x))))}
                       >
                         {letter}
                       </button>

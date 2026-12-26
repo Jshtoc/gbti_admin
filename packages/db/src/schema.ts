@@ -13,8 +13,6 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
-import type { TeamMark } from './team';
-
 // 디스코드 ID(snowflake)는 JS number 범위를 넘으므로 text로 저장한다.
 // 모든 시간 구간은 [started_at, ended_at) 이며, ended_at이 null이면 진행 중인 구간이다.
 
@@ -310,8 +308,8 @@ export const teamMembers = pgTable(
     teamId: bigint('team_id', { mode: 'number' })
       .notNull()
       .references(() => teams.id, { onDelete: 'cascade' }),
-    /** 고인물/뉴비 표시. null = 없음 */
-    mark: text('mark').$type<TeamMark>(),
+    /** 고인물/뉴비 표시를 쉼표로 이은 값 (team.ts의 joinTeamMarks). null = 없음 */
+    mark: text('mark'),
     /** 이 팀에 들어온 시각 (팀 안 정렬 순서) */
     addedAt: tstz('added_at').notNull().defaultNow(),
   },

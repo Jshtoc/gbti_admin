@@ -446,17 +446,17 @@ export function createMockRepository(): DashboardRepository {
         const member = memberById.get(userId);
         if (!member || team.members.some((m) => m.userId === userId)) continue;
         // 팀을 옮겨도 고인물/뉴비 표시는 유지한다
-        const mark = mockTeams.list.flatMap((t) => t.members).find((m) => m.userId === userId)?.mark ?? null;
+        const marks = mockTeams.list.flatMap((t) => t.members).find((m) => m.userId === userId)?.marks ?? [];
         for (const t of mockTeams.list) dropFromMockTeam(t, userId);
-        team.members.push({ ...toRef(member), mark });
+        team.members.push({ ...toRef(member), marks });
       }
       return true;
     },
 
-    async setTeamMemberMark(teamId, userId, mark) {
+    async setTeamMemberMarks(teamId, userId, marks) {
       const member = mockTeams.list.find((t) => t.id === teamId)?.members.find((m) => m.userId === userId);
       if (!member) return false;
-      member.mark = mark;
+      member.marks = marks;
       return true;
     },
 

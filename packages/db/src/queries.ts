@@ -6,7 +6,7 @@ import { EXCLUDED_NAME_TAGS } from './memberFilter';
 import { PAIR_TIMER_DAYS } from './pairTimer';
 import { RETENTION_DAYS } from './retention';
 import { EXCLUDED_VOICE_CHANNEL_KEYWORDS } from './roomCategory';
-import type { TeamMark } from './team';
+import { joinTeamMarks, parseTeamMarks, type TeamMark } from './team';
 import type {
   AddPairTimerResult,
   CoPlayPair,
@@ -920,7 +920,7 @@ export async function getTeams(guildId: string, show?: string): Promise<Team[]> 
     user_id: string | null;
     display_name: string | null;
     avatar_url: string | null;
-    mark: TeamMark | null;
+    mark: string | null;
   }>(sql`
     select t.id, t.name, t.leader_user_id, p.user_id, p.display_name, p.avatar_url, p.mark
     from teams t
@@ -940,7 +940,7 @@ export async function getTeams(guildId: string, show?: string): Promise<Team[]> 
     const team = byId.get(id) ?? { id, name: r.name, leaderUserId: r.leader_user_id, members: [] };
     byId.set(id, team);
     if (r.user_id) {
-      team.members.push({ userId: r.user_id, displayName: r.display_name ?? '', avatarUrl: r.avatar_url, mark: r.mark });
+      team.members.push({ userId: r.user_id, displayName: r.display_name ?? '', avatarUrl: r.avatar_url, marks: parseTeamMarks(r.mark) });
     }
   }
   return [...byId.values()];
@@ -1010,10 +1010,10 @@ export async function assignTeamMembers(guildId: string, teamId: number, userIds
   });
 }
 
-/** 팀 멤버의 고인물/뉴비 표시. null = 해제. 그 팀에 없으면 false */
-export async function setTeamMemberMark(guildId: string, teamId: number, userId: string, mark: TeamMark | null): Promise<boolean> {
+/** 팀 멤버의 고인물/뉴비 표시를 받은 값으로 바꾼다 (빈 배열 = 모두 해제). 그 팀에 없으면 false */
+export async function setTeamMemberMarks(guildId: string, teamId: number, userId: string, marks: TeamMark[]): Promise<boolean> {
   const rows = await getDb().execute(sql`
-    update team_members set mark = ${mark}
+    update team_members set mark = ${joinTeamMarks(marks)}
     where guild_id = ${guildId} and team_id = ${teamId} and user_id = ${userId}
     returning user_id
   `);

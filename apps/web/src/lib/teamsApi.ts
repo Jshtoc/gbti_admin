@@ -20,7 +20,8 @@ export async function readBody(req: Request): Promise<Record<string, unknown>> {
 
 export const isTeamId = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) > 0;
 export const isUserId = (v: unknown): v is string => typeof v === 'string' && /^[\w-]{1,32}$/.test(v);
-export const isTeamMark = (v: unknown): v is TeamMark => TEAM_MARKS.some((mark) => mark === v);
+export const isTeamMarks = (v: unknown): v is TeamMark[] =>
+  Array.isArray(v) && v.length <= TEAM_MARKS.length && v.every((x) => TEAM_MARKS.some((mark) => mark === x));
 
 /** 앞뒤 공백을 뺀 팀 이름. 비었거나 너무 길면 null */
 export function parseTeamName(v: unknown): string | null {

@@ -1,5 +1,5 @@
 import { getRepository } from '@/lib/repository';
-import { badRequest, guardTeams, isTeamId, isTeamMark, isUserId, notFound, readBody } from '@/lib/teamsApi';
+import { badRequest, guardTeams, isTeamId, isTeamMarks, isUserId, notFound, readBody } from '@/lib/teamsApi';
 import { json } from '@/lib/viewerApi';
 
 export const dynamic = 'force-dynamic';
@@ -24,14 +24,14 @@ export async function PUT(req: Request) {
   return (await repo.assignTeamMembers(teamId, unique)) ? json({ ok: true }) : notFound();
 }
 
-/** 고인물/뉴비 표시 { teamId, userId, mark } (null = 해제) */
+/** 고인물/뉴비 표시 { teamId, userId, marks } (빈 배열 = 모두 해제) */
 export async function PATCH(req: Request) {
   const denied = await guardTeams();
   if (denied) return denied;
 
-  const { teamId, userId, mark } = await readBody(req);
-  if (!isTeamId(teamId) || !isUserId(userId) || (mark !== null && !isTeamMark(mark))) return badRequest();
-  return (await (await getRepository()).setTeamMemberMark(teamId, userId, mark)) ? json({ ok: true }) : notFound();
+  const { teamId, userId, marks } = await readBody(req);
+  if (!isTeamId(teamId) || !isUserId(userId) || !isTeamMarks(marks)) return badRequest();
+  return (await (await getRepository()).setTeamMemberMarks(teamId, userId, marks)) ? json({ ok: true }) : notFound();
 }
 
 /** 팀에서 멤버 빼기 { teamId, userId } */

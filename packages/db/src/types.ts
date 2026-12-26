@@ -171,8 +171,8 @@ export type AddPairTimerResult = { status: 'ok'; id: number } | { status: 'dupli
 
 /** 팀에 속한 멤버 */
 export interface TeamMember extends MemberRef {
-  /** 고인물/뉴비 표시. null = 없음 */
-  mark: TeamMark | null;
+  /** 고인물/뉴비 표시 (둘 다 가능, 없으면 빈 배열) */
+  marks: TeamMark[];
 }
 
 /** 멤버 구성 편집기의 팀 */
